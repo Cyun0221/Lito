@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lito · 标签扇示意图 v2（平时全隐藏，按住 0.8s 呼出）</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #1b1f2a; color: #eef1f7; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 1880px; margin: 0 auto; padding: 18px 12px 36px; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
+  p { font-size: 13px; line-height: 1.75; opacity: .84; margin: 4px 0 12px; }
+  b { color: #9db4ff; font-weight: 600; }
+  img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.45); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lito · 标签扇示意图 v2（平时全隐藏，按住 0.8s 呼出）</h1>
+  <p>按你确认的改：<b>去掉常显的半圆把手</b>，平时网页上只有底栏；握持手一侧的边缘、底栏上方留一块<b>透明热区 64×104vp</b>（示意里的虚线圈，真实不可见）；<b>按住 0.8 秒</b>先淡入半圆轮廓 + 进度弧，走满后扇形弹出；<b>短按松手无动作</b>；<b>首次提示</b>只在网页模式且标签 ≥ 2 时出现一次。</p>
+  <p>图里：① 右手平时（虚线为隐藏热区）→ ② 按住约 0.7s 的反馈 → ③ 扇形展开并按住拖到「微博」→ ④ 左手握持（深色）热区自动跟到左侧并显示一次首次提示；最右是热区细节与设置项「标签扇触发位置：跟随握持手 / 左侧 / 右侧」。</p>
+  <p>这一轮仍然只画图，没改代码。看顺眼了回我一句，我就开始写 ArkUI、申请「握持手感知」权限、接入 <code>holdingHandChanged</code>、编译并安装。</p>
+  <img src="halfmoon-fan-preview-v2.png" alt="Lito hidden tab-fan mockup v2">
+</div>
+</body>
+</html>

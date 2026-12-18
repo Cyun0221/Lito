@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Lito 浏览器"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Lito · 轻点即览的极简浏览器"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Lito"
+    },
+    {
+      "name": "detect_gesture_reason",
+      "value": "用于识别左手或右手握持，让标签扇的触发位置自动出现在握持手一侧"
+    }
+  ]
+}

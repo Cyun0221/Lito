@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 1024px; height: 1024px; overflow: hidden; background: transparent; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lens" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.86"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="0.45" stop-color="#BFD4FF" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFC7DE" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/>
+      <stop offset="0.55" stop-color="#D7F5FF" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#B9C8FF" stop-opacity="0.55"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow1" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="26" flood-color="#3D5A9E" flood-opacity="0.28"/>
+    </filter>
+    <filter id="shadow2" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#3D5A9E" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+
+  <!-- halo -->
+  <circle cx="512" cy="520" r="360" fill="url(#glow)"/>
+
+  <!-- main glass lens -->
+  <g filter="url(#shadow1)">
+    <circle cx="496" cy="544" r="236" fill="url(#lens)" stroke="url(#rim)" stroke-width="10"/>
+  </g>
+  <!-- inner refraction sweep -->
+  <path d="M 320 622 A 200 200 0 0 1 556 362" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="26" stroke-linecap="round"/>
+  <path d="M 666 506 A 190 190 0 0 1 608 692" fill="none" stroke="#BFD4FF" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round"/>
+  <ellipse cx="430" cy="470" rx="110" ry="62" fill="#FFFFFF" fill-opacity="0.32" transform="rotate(-36 430 470)"/>
+
+  <!-- small light droplet -->
+  <g filter="url(#shadow2)">
+    <circle cx="716" cy="338" r="92" fill="url(#drop)" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="8"/>
+  </g>
+  <circle cx="688" cy="310" r="22" fill="#FFFFFF" fill-opacity="0.92"/>
+</svg>
+</body>
+</html>

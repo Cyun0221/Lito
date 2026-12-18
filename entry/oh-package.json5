@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Lito 浏览器主模块",
+  "main": "",
+  "author": "cyun",
+  "license": "",
+  "dependencies": {}
+}
