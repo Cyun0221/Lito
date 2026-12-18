@@ -14,18 +14,18 @@ Lito 是一个用 **ArkUI + ArkWeb** 从零手写的 **HarmonyOS 7（纯血鸿�
 
 以下截图来自仓库里的可交互预览 `preview/index.html`（不是真机实拍）：
 
-<table>
+<table width="100%">
   <tr>
-    <td align="center"><img src="preview/shots/home.png" width="210" alt="静默首页"><br><sub><b>静默首页</b>：壁纸 + LITO 字标 + 唯一搜索框，没有提示文字</sub></td>
-    <td align="center"><img src="preview/shots/omnibox-empty.png" width="210" alt="空搜索面板"><br><sub><b>下拉 / 点按搜索</b>：顶部面板出来，首页内容隐藏；空输入只留输入行</sub></td>
-    <td align="center"><img src="preview/shots/quick.png" width="210" alt="常去快捷方式"><br><sub><b>上滑空白</b>：只放快捷网站图标的常去面板</sub></td>
-    <td align="center"><img src="preview/shots/more.png" width="210" alt="更多"><br><sub><b>长按空白</b>：更多（历史 / 标签页 / 常去管理 / 设置）</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/home.png" width="100%" alt="静默首页"><br><sub><b>静默首页</b>：壁纸 + LITO 字标 + 唯一搜索框，没有提示文字</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/omnibox-empty.png" width="100%" alt="空搜索面板"><br><sub><b>下拉 / 点按搜索</b>：顶部面板出来，首页内容隐藏；空输入只留输入行</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/quick.png" width="100%" alt="常去快捷方式"><br><sub><b>上滑空白</b>：只放快捷网站图标的常去面板</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/more.png" width="100%" alt="更多"><br><sub><b>长按空白</b>：更多（历史 / 标签页 / 常去管理 / 设置）</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="preview/shots/fan-open.png" width="210" alt="隐藏式标签扇"><br><sub><b>网页内按住边缘 0.8 秒</b>：隐藏式标签扇，滑到标签松手切换</sub></td>
-    <td align="center"><img src="preview/shots/page.png" width="210" alt="网页模式底栏"><br><sub><b>网页模式</b>：紧凑悬浮玻璃底栏</sub></td>
-    <td align="center"><img src="preview/shots/tabs.png" width="210" alt="标签页总览"><br><sub><b>标签页总览</b>：毛玻璃双列卡片 + 新建标签页</sub></td>
-    <td align="center"><img src="preview/shots/settings.png" width="210" alt="外观与设置"><br><sub><b>外观与设置</b>：主题、壁纸、玻璃质感、强调色、标签扇位置、手势说明</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/fan-open.png" width="100%" alt="隐藏式标签扇"><br><sub><b>网页内按住边缘 0.8 秒</b>：隐藏式标签扇，滑到标签松手切换</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/page.png" width="100%" alt="网页模式底栏"><br><sub><b>网页模式</b>：紧凑悬浮玻璃底栏</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/tabs.png" width="100%" alt="标签页总览"><br><sub><b>标签页总览</b>：毛玻璃双列卡片 + 新建标签页</sub></td>
+    <td align="center" width="25%"><img src="preview/shots/settings.png" width="100%" alt="外观与设置"><br><sub><b>外观与设置</b>：主题、壁纸、玻璃质感、强调色、标签扇位置、手势说明</sub></td>
   </tr>
 </table>
 
