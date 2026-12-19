@@ -277,6 +277,12 @@ Lito/
 
 ---
 
+## 贡献
+
+欢迎参与 Lito！提 Issue、提交 PR 之前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，里面包含环境准备、Issue 模板要点、分支与提交规范、PR 流程和代码约定。
+
+---
+
 ## 致谢
 
 - 字标字体：**Playfair Display**、**Noto Sans SC**（均为 SIL Open Font License 1.1），仅用于导出 `wordmark_light.png` / `wordmark_dark.png`；仓库不包含字体文件
