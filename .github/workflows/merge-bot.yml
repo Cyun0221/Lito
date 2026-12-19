@@ -11,6 +11,7 @@ permissions:
   issues: write
   pull-requests: write
   checks: read
+  actions: write
 
 concurrency:
   group: merge-bot-${{ github.event.issue.number || github.event.pull_request.number }}
@@ -145,12 +146,29 @@ jobs:
           set -euo pipefail
           title="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json title --jq .title)"
           head="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefName --jq .headRefName)"
-          coauthors="$(gh api "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=100" \
-            --jq '.[].commit.message' | tr -d '\r' | grep -iE '^Co-authored-by:' | sort -u || true)"
+          pr_body="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json body --jq '.body // ""')"
+          commit_messages="$(gh api "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=100" \
+            --jq '.[].commit.message')"
+
+          coauthors="$(printf '%s\n' "$commit_messages" | tr -d '\r' | grep -iE '^Co-authored-by:' | sort -u || true)"
+          closing_pattern='(close[sd]?|fix(es|ed)?|resolve[sd]?):?[[:space:]]+(([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+)'
+          closing="$(printf '%s\n%s\n' "$pr_body" "$commit_messages" | tr -d '\r' \
+            | grep -iE "$closing_pattern" \
+            | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+            | sort -u || true)"
+
+          body="$closing"
+          if [ -n "$coauthors" ]; then
+            if [ -n "$body" ]; then
+              body="${body}"$'\n\n'"${coauthors}"
+            else
+              body="$coauthors"
+            fi
+          fi
 
           args=(pr merge "$PR_NUMBER" --repo "$REPO" --squash --subject "$title (#$PR_NUMBER)")
-          if [ -n "$coauthors" ]; then
-            args+=(--body "$coauthors")
+          if [ -n "$body" ]; then
+            args+=(--body "$body")
           fi
 
           set +e
@@ -167,5 +185,11 @@ jobs:
             echo "::warning::Merged, but failed to delete branch $head"
           fi
 
+          ci_note="，已触发 main CI"
+          if ! gh workflow run ci.yml --repo "$REPO" --ref main >/dev/null 2>&1; then
+            echo "::warning::Merged, but failed to dispatch main CI (ci.yml)"
+            ci_note="（main CI 触发失败，见运行日志）"
+          fi
+
           merge_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json mergeCommit --jq '.mergeCommit.oid // "unknown"' 2>/dev/null || echo unknown)"
-          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "✅ merge bot 已完成门禁校验并以 Squash merge 合并（commit \`$merge_sha\`），已尝试清理分支 \`$head\`。"
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "✅ merge bot 已完成门禁校验并以 Squash merge 合并（commit \`$merge_sha\`），已尝试清理分支 \`$head\`${ci_note}。"
