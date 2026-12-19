@@ -193,6 +193,8 @@ hdc install -r entry\build\default\outputs\default\entry-default-signed.hap
 powershell -ExecutionPolicy Bypass -File .\tools\deploy.ps1
 ```
 
+发布、签名、AppGallery 内测/上架与 GitHub Releases 分发流程见 [docs/RELEASE.md](docs/RELEASE.md)。
+
 ### 测试与 CI
 
 需要 Node.js 20+（无需 HarmonyOS SDK）：
