@@ -159,6 +159,7 @@ struct Index {
   @State nowMs: number = Date.now();
 
   private controllers: Map<number, webview.WebviewController> = new Map();
+  private retryTimers: Map<number, number> = new Map();
   private nextTabId: number = 1;
   private nextLinkId: number = 100;
   private pref: preferences.Preferences | null = null;
@@ -201,6 +202,7 @@ struct Index {
       clearTimeout(this.handDebounceTimer);
       this.handDebounceTimer = -1;
     }
+    this.clearAllRetryTimers();
     this.unsubscribeHand();
   }
 
@@ -735,6 +737,39 @@ struct Index {
     return created;
   }
 
+  private clearRetryTimer(tabId: number): void {
+    const timer = this.retryTimers.get(tabId);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      this.retryTimers.delete(tabId);
+    }
+  }
+
+  private clearAllRetryTimers(): void {
+    this.retryTimers.forEach((timer: number) => {
+      clearTimeout(timer);
+    });
+    this.retryTimers.clear();
+  }
+
+  /** 控制器刚创建、Web 还没挂载时延迟重试；标签关闭 / 回主页 / 销毁时清理定时器，避免重建 controller */
+  private scheduleLoadRetry(tabId: number, url: string): void {
+    this.clearRetryTimer(tabId);
+    const timer = setTimeout(() => {
+      this.retryTimers.delete(tabId);
+      const tab = this.findTab(tabId);
+      if (!tab || tab.isHome || !tab.hasWeb) {
+        return;
+      }
+      try {
+        this.getController(tabId).loadUrl(url);
+      } catch (e) {
+        // ignore
+      }
+    }, 220);
+    this.retryTimers.set(tabId, timer);
+  }
+
   private openInitialTab(): void {
     if (this.tabs.length === 0) {
       const t = new TabItem();
@@ -824,6 +859,7 @@ struct Index {
       return;
     }
     const wasActive = this.activeId === id;
+    this.clearRetryTimer(id);
     this.controllers.delete(id);
     this.tabs.splice(idx, 1);
     if (this.tabs.length === 0) {
@@ -888,6 +924,7 @@ struct Index {
     if (!tab) {
       return;
     }
+    this.clearRetryTimer(tab.id);
     tab.lastUsed = Date.now();
     this.closeOverlay();
     if (!tab.hasWeb) {
@@ -925,13 +962,7 @@ struct Index {
       this.getController(tab.id).loadUrl(target);
     } catch (e) {
       // 控制器刚创建、Web 还没挂载时，稍后重试
-      setTimeout(() => {
-        try {
-          this.getController(tab.id).loadUrl(target);
-        } catch (e2) {
-          // ignore
-        }
-      }, 220);
+      this.scheduleLoadRetry(tab.id, target);
     }
     this.syncChrome(tab);
     this.touchTabs();
@@ -975,16 +1006,11 @@ struct Index {
     this.curErrorText = '';
     this.curLoading = true;
     this.curProgress = 10;
+    this.clearRetryTimer(tab.id);
     try {
       this.getController(tab.id).refresh();
     } catch (e) {
-      setTimeout(() => {
-        try {
-          this.getController(tab.id).loadUrl(tab.url);
-        } catch (e2) {
-          // ignore
-        }
-      }, 220);
+      this.scheduleLoadRetry(tab.id, tab.url);
     }
   }
 
@@ -1005,6 +1031,7 @@ struct Index {
       return;
     }
     tab.lastUsed = Date.now();
+    this.clearRetryTimer(tab.id);
     this.controllers.delete(tab.id);
     tab.isHome = true;
     tab.hasWeb = false;
