@@ -173,6 +173,26 @@ refactor(index): extract shared sheet container
 
 > 一个提交尽量只做一件事；重构与行为变更尽量分开提交，方便评审与回溯。
 
+### AI 协助与共同作者署名
+
+由 AI（如 Codex）协助完成的提交，请保留人类提交者作为主要作者，并在提交信息末尾空一行后添加共同作者尾注：
+
+```text
+Co-authored-by: Codex <noreply@openai.com>
+```
+
+示例：
+
+```text
+docs: add contribution guide
+
+Co-authored-by: Codex <noreply@openai.com>
+```
+
+- AI 协助提交的 PR 请在描述中写清已完成的检查和尚未验证的部分，方便评审与真机验证；在本仓库工作的 AI 代理也请先阅读根目录的 [AGENTS.md](AGENTS.md)。
+- 不需要重写已有历史提交来补署名，只对新增提交生效。
+- 使用 Squash merge 时请确认合并提交中保留该尾注。
+
 ---
 
 ## 如何提 PR
@@ -197,6 +217,7 @@ refactor(index): extract shared sheet container
 - [ ] 没有新增未说明的权限、统计、广告或数据上传
 - [ ] 新增/修改文案、资源、预览截图已同步（如适用）
 - [ ] 如修改了 `preview/`，已运行 `node tools/shoot.mjs` 更新截图
+- [ ] 由 AI 协助的提交已在提交信息末尾添加 `Co-authored-by: Codex <noreply@openai.com>`
 
 ### 评审与合并
 
