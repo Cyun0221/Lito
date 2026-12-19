@@ -30,6 +30,7 @@ export struct OmniboxPanel {
   onClose: () => void = () => {
   };
   @State text: string = '';
+  @State matchedItems: HistoryItem[] = [];
 
   @Styles normalStyle() {
     .opacity(1)
@@ -41,6 +42,7 @@ export struct OmniboxPanel {
 
   aboutToAppear(): void {
     this.text = this.initialText;
+    this.refreshMatches();
     this.focusInput();
   }
 
@@ -62,17 +64,19 @@ export struct OmniboxPanel {
     return looksLikeUrl(this.trimmed());
   }
 
-  private matchedHistory(): HistoryItem[] {
+  private refreshMatches(): void {
     const q = this.trimmed().toLowerCase();
     const limit = 3;
     const out: HistoryItem[] = [];
-    for (let i = 0; i < this.history.length && out.length < limit; i++) {
-      const h = this.history[i];
-      if (q.length === 0 || h.title.toLowerCase().indexOf(q) >= 0 || h.url.toLowerCase().indexOf(q) >= 0) {
-        out.push(h);
+    if (q.length > 0) {
+      for (let i = 0; i < this.history.length && out.length < limit; i++) {
+        const h = this.history[i];
+        if (h.title.toLowerCase().indexOf(q) >= 0 || h.url.toLowerCase().indexOf(q) >= 0) {
+          out.push(h);
+        }
       }
     }
-    return out;
+    this.matchedItems = out;
   }
 
   private submitText(): void {
@@ -227,6 +231,7 @@ export struct OmniboxPanel {
           .maxLength(2048)
           .onChange((value: string) => {
             this.text = value;
+            this.refreshMatches();
           })
           .onSubmit(() => {
             this.submitText();
@@ -243,6 +248,7 @@ export struct OmniboxPanel {
           .justifyContent(FlexAlign.Center)
           .onClick(() => {
             this.text = '';
+            this.refreshMatches();
             this.focusInput();
           })
           .stateStyles({ normal: this.normalStyle, pressed: this.pressedStyle })
@@ -274,7 +280,7 @@ export struct OmniboxPanel {
         .width('100%')
         .padding({ left: 6, right: 6, bottom: 6 })
 
-        if (this.matchedHistory().length > 0) {
+        if (this.matchedItems.length > 0) {
           Text('历史记录')
             .fontSize(12)
             .fontWeight(FontWeight.Medium)
@@ -283,7 +289,7 @@ export struct OmniboxPanel {
             .padding({ left: 18, top: 4, bottom: 4 })
 
           Column() {
-            ForEach(this.matchedHistory(), (item: HistoryItem) => {
+            ForEach(this.matchedItems, (item: HistoryItem) => {
               Row({ space: 12 }) {
                 Stack() {
                   Text(this.itemLetter(item))
