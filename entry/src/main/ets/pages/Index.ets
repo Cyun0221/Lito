@@ -2652,14 +2652,14 @@ struct Index {
             .layoutWeight(1)
             .javaScriptAccess(true)
             .domStorageAccess(true)
-            .databaseAccess(true)
+            .databaseAccess(false)
             .fileAccess(false)
             .zoomAccess(false)
             .verticalScrollBarAccess(false)
             .horizontalScrollBarAccess(false)
             .multiWindowAccess(true)
             .allowWindowOpenMethod(false)
-            .mixedMode(MixedMode.All)
+            .mixedMode(MixedMode.Compatible)
             .darkMode(this.tokens.dark ? WebDarkMode.On : WebDarkMode.Off)
             .onWindowExit(() => {
               this.closeTab(tab.id);
