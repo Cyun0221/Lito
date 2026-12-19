@@ -4,6 +4,6 @@
   "description": "Lito 浏览器主模块",
   "main": "",
   "author": "cyun",
-  "license": "",
+  "license": "MIT",
   "dependencies": {}
 }

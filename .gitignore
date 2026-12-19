@@ -8,7 +8,6 @@
 *.hap
 *.app
 local.properties
-oh-package-lock.json5
 
 # Preview screenshot temp profile
 /tools/chrome-profile/
