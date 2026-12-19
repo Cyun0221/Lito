@@ -71,6 +71,9 @@ export struct TabFan {
   private hintTimers: number[] = [];
   private hintStarted: boolean = false;
   private hintMarked: boolean = false;
+  private spotsCacheKey: string = '';
+  private cachedSpots: FanSpot[] = [];
+  private cachedOthers: TabItem[] = [];
 
   aboutToAppear(): void {
     if (this.active) {
@@ -129,7 +132,19 @@ export struct TabFan {
     return this.hubY() + 3;
   }
 
-  private otherTabs(): TabItem[] {
+  private ensureSpotsCache(): void {
+    let key = this.activeId + '|' + (this.sideRight ? 'r' : 'l') + '|' + Math.round(this.rootW) + 'x' +
+      Math.round(this.rootH) + '|' + this.insetBottom;
+    for (let i = 0; i < this.tabs.length; i++) {
+      const t = this.tabs[i];
+      key += '|' + t.id + ':' + t.lastUsed + ':' + t.createdAt + ':' + t.title + ':' + t.domain + ':' +
+        t.tintDeep + ':' + (t.isHome ? 'h' : 'w');
+    }
+    if (key === this.spotsCacheKey) {
+      return;
+    }
+    this.spotsCacheKey = key;
+
     const others: TabItem[] = [];
     for (let i = 0; i < this.tabs.length; i++) {
       if (this.tabs[i].id !== this.activeId) {
@@ -144,13 +159,10 @@ export struct TabFan {
       }
       return b.id - a.id;
     });
-    return others.slice(0, 4);
-  }
+    this.cachedOthers = others.slice(0, 4);
 
-  private fanSpots(): FanSpot[] {
-    const others = this.otherTabs();
     const spots: FanSpot[] = [];
-    const n = others.length;
+    const n = this.cachedOthers.length;
     const hubX = this.hubX();
     const hubY = this.hubY();
     for (let i = 0; i < n; i++) {
@@ -167,9 +179,19 @@ export struct TabFan {
       const dy = Math.sin(rad) * FAN_RADIUS;
       const x = this.sideRight ? hubX + dx : hubX - dx;
       const y = hubY - dy;
-      spots.push(new FanSpot(others[i], x, y));
+      spots.push(new FanSpot(this.cachedOthers[i], x, y));
     }
-    return spots;
+    this.cachedSpots = spots;
+  }
+
+  private otherTabs(): TabItem[] {
+    this.ensureSpotsCache();
+    return this.cachedOthers;
+  }
+
+  private fanSpots(): FanSpot[] {
+    this.ensureSpotsCache();
+    return this.cachedSpots;
   }
 
   private hitTest(x: number, y: number): number {
