@@ -12,6 +12,8 @@ export const DEFAULT_DYNAMIC_TINT: boolean = true;
 export const DEFAULT_ENGINE_IDX: number = 0;
 export const MAX_TABS: number = 8;
 export const MAX_HISTORY: number = 200;
+export const MAX_QUICK_LINKS: number = 12;
+export const STORE_VERSION: number = 1;
 
 /** 主页快捷方式 */
 export class QuickLink {
@@ -320,6 +322,124 @@ export function pageIdentity(title: string, domain: string, tintPastel: string, 
   const useFallback = tintPastel.length === 0 || tintDeep.length === 0;
   const t = useFallback ? fallbackTint(domain.length > 0 ? domain : title) : new TintDef(tintPastel, tintDeep);
   return t;
+}
+
+function isHexColor(value: string): boolean {
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value);
+}
+
+/**
+ * 解析并校验本地保存的常去快捷方式。
+ * 返回 null 表示整体数据损坏（调用方保留默认值）；返回 [] 表示用户确实清空了列表。
+ */
+export function parseQuickLinks(raw: string): QuickLink[] | null {
+  if (raw.trim().length === 0) {
+    return null;
+  }
+  let arr: QuickLink[] = [];
+  try {
+    arr = JSON.parse(raw) as QuickLink[];
+  } catch (e) {
+    return null;
+  }
+  if (!Array.isArray(arr)) {
+    return null;
+  }
+  const out: QuickLink[] = [];
+  for (let i = 0; i < arr.length && out.length < MAX_QUICK_LINKS; i++) {
+    const item = arr[i];
+    if (item === null || item === undefined) {
+      continue;
+    }
+    try {
+      const id = item.id;
+      const rawUrl = item.url;
+      if (typeof id !== 'number' || !Number.isFinite(id) || id <= 0 || Math.floor(id) !== id) {
+        continue;
+      }
+      if (typeof rawUrl !== 'string' || rawUrl.trim().length === 0) {
+        continue;
+      }
+      const url = rawUrl.trim();
+      const domain = getDomain(url);
+      const rawLabel = item.label;
+      const label = typeof rawLabel === 'string' && rawLabel.trim().length > 0
+        ? rawLabel.trim()
+        : (domain.length > 0 ? domain : url);
+      const rawLetter = item.letter;
+      const letter = typeof rawLetter === 'string' && rawLetter.length > 0
+        ? rawLetter
+        : firstLetter(label, domain);
+      const rawColor = item.color;
+      const color = typeof rawColor === 'string' && isHexColor(rawColor)
+        ? rawColor
+        : fallbackTint(domain).deep;
+      out.push(new QuickLink(id, label, url, letter, color));
+    } catch (e) {
+      continue;
+    }
+  }
+  if (arr.length > 0 && out.length === 0) {
+    return null;
+  }
+  return out;
+}
+
+/**
+ * 解析并校验本地保存的浏览历史。
+ * 返回 null 表示整体数据损坏（调用方保留默认值）；返回 [] 表示没有有效记录。
+ */
+export function parseHistory(raw: string): HistoryItem[] | null {
+  if (raw.trim().length === 0) {
+    return null;
+  }
+  let arr: HistoryItem[] = [];
+  try {
+    arr = JSON.parse(raw) as HistoryItem[];
+  } catch (e) {
+    return null;
+  }
+  if (!Array.isArray(arr)) {
+    return null;
+  }
+  const out: HistoryItem[] = [];
+  for (let i = 0; i < arr.length && out.length < MAX_HISTORY; i++) {
+    const item = arr[i];
+    if (item === null || item === undefined) {
+      continue;
+    }
+    try {
+      const rawUrl = item.url;
+      const time = item.time;
+      if (typeof rawUrl !== 'string' || rawUrl.trim().length === 0) {
+        continue;
+      }
+      if (typeof time !== 'number' || !Number.isFinite(time) || time <= 0) {
+        continue;
+      }
+      const url = rawUrl.trim();
+      const domain = getDomain(url);
+      const rawTitle = item.title;
+      const title = typeof rawTitle === 'string' && rawTitle.trim().length > 0
+        ? rawTitle.trim()
+        : (domain.length > 0 ? domain : url);
+      const rawPastel = item.tintPastel;
+      const rawDeep = item.tintDeep;
+      const record = new HistoryItem();
+      record.title = title;
+      record.url = url;
+      record.time = time;
+      record.tintPastel = typeof rawPastel === 'string' && isHexColor(rawPastel) ? rawPastel : '';
+      record.tintDeep = typeof rawDeep === 'string' && isHexColor(rawDeep) ? rawDeep : '';
+      out.push(record);
+    } catch (e) {
+      continue;
+    }
+  }
+  if (arr.length > 0 && out.length === 0) {
+    return null;
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

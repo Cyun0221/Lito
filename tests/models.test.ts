@@ -9,9 +9,11 @@ import {
   DEFAULT_THEME_MODE,
   DEFAULT_WALLPAPER_IDX,
   MAX_HISTORY,
+  MAX_QUICK_LINKS,
   MAX_TABS,
   PREF_NAME,
   QuickLink,
+  STORE_VERSION,
   buildSearchUrl,
   defaultQuickLinks,
   describeNetError,
@@ -28,6 +30,8 @@ import {
   normalizeUrl,
   pad2,
   pageIdentity,
+  parseHistory,
+  parseQuickLinks,
   prettyUrl,
   readableColor,
   resolveInput,
@@ -39,6 +43,8 @@ describe('constants and defaults', () => {
     expect(PREF_NAME).toBe('fuguang_store');
     expect(MAX_TABS).toBe(8);
     expect(MAX_HISTORY).toBe(200);
+    expect(MAX_QUICK_LINKS).toBe(12);
+    expect(STORE_VERSION).toBe(1);
     expect(DEFAULT_THEME_MODE).toBe(0);
     expect(DEFAULT_ACCENT_IDX).toBe(0);
     expect(DEFAULT_WALLPAPER_IDX).toBe(0);
@@ -216,6 +222,90 @@ describe('time and greeting helpers', () => {
     expect(at(15)).toBe('下午好');
     expect(at(20)).toBe('晚上好');
     expect(at(23)).toBe('晚上好');
+  });
+});
+
+describe('persisted quick links and history parsing', () => {
+  it('rejects corrupted or non-array quick links', () => {
+    expect(parseQuickLinks('')).toBeNull();
+    expect(parseQuickLinks('not json')).toBeNull();
+    expect(parseQuickLinks('{}')).toBeNull();
+    expect(parseQuickLinks('null')).toBeNull();
+    expect(parseQuickLinks('42')).toBeNull();
+  });
+
+  it('accepts empty quick links so clearing all persists', () => {
+    expect(parseQuickLinks('[]')).toEqual([]);
+  });
+
+  it('filters invalid quick links and sanitizes missing fields', () => {
+    const parsed = parseQuickLinks(JSON.stringify([
+      { id: 1, label: '知乎', url: 'https://www.zhihu.com', letter: '知', color: '#1D5FD6' },
+      null,
+      { id: -1, url: 'https://bad.example' },
+      { id: 2, url: 'https://example.com/a', letter: '', color: 'red' },
+      { id: 3, label: '', url: '', letter: 'x', color: '#fff' }
+    ]));
+    expect(parsed).not.toBeNull();
+    expect(parsed).toHaveLength(2);
+    expect(parsed![0]).toMatchObject({
+      id: 1, label: '知乎', url: 'https://www.zhihu.com', letter: '知', color: '#1D5FD6'
+    });
+    expect(parsed![1]).toMatchObject({
+      id: 2, label: 'example.com', url: 'https://example.com/a', letter: 'E'
+    });
+    expect(parsed![1].color).toBe(fallbackTint('example.com').deep);
+  });
+
+  it('returns null when all non-empty quick link entries are invalid', () => {
+    expect(parseQuickLinks(JSON.stringify([{ id: 0, url: 'x' }, { foo: 'bar' }]))).toBeNull();
+  });
+
+  it('clamps quick links to MAX_QUICK_LINKS', () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({
+      id: i + 1, label: `L${i}`, url: `https://e${i}.com`, letter: 'E', color: '#123456'
+    }));
+    const parsed = parseQuickLinks(JSON.stringify(many));
+    expect(parsed).toHaveLength(MAX_QUICK_LINKS);
+    expect(parsed![0].id).toBe(1);
+    expect(parsed![MAX_QUICK_LINKS - 1].id).toBe(MAX_QUICK_LINKS);
+  });
+
+  it('rejects corrupted or non-array history', () => {
+    expect(parseHistory('')).toBeNull();
+    expect(parseHistory('{oops')).toBeNull();
+    expect(parseHistory('{"url":"https://x.com"}')).toBeNull();
+    expect(parseHistory('[]')).toEqual([]);
+  });
+
+  it('filters invalid history entries and fills safe defaults', () => {
+    const parsed = parseHistory(JSON.stringify([
+      { title: '首页', url: 'https://example.com', time: 1700000000000, tintPastel: '#DAE3FF', tintDeep: '#3D5BF0' },
+      null,
+      { title: 'bad time', url: 'https://example.com', time: -1 },
+      { title: '', url: 'https://github.com/a', time: 1700000001000, tintPastel: 'red', tintDeep: 123 },
+      { title: 'missing url', time: 1700000002000 }
+    ]));
+    expect(parsed).not.toBeNull();
+    expect(parsed).toHaveLength(2);
+    expect(parsed![0]).toMatchObject({
+      title: '首页', url: 'https://example.com', time: 1700000000000, tintPastel: '#DAE3FF', tintDeep: '#3D5BF0'
+    });
+    expect(parsed![1]).toMatchObject({
+      title: 'github.com', url: 'https://github.com/a', time: 1700000001000, tintPastel: '', tintDeep: ''
+    });
+  });
+
+  it('clamps history to MAX_HISTORY', () => {
+    const many = Array.from({ length: MAX_HISTORY + 5 }, (_, i) => ({
+      title: `t${i}`, url: `https://example.com/${i}`, time: i + 1
+    }));
+    const parsed = parseHistory(JSON.stringify(many));
+    expect(parsed).toHaveLength(MAX_HISTORY);
+  });
+
+  it('returns null when all non-empty history entries are invalid', () => {
+    expect(parseHistory(JSON.stringify([{ url: '' }, { time: 1 }]))).toBeNull();
   });
 });
 
