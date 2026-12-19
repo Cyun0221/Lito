@@ -209,6 +209,8 @@ GitHub Actions 会在 PR 和 push 到 `main` 时自动运行纯函数单测、�
 
 ## 权限与隐私
 
+完整隐私政策见 [PRIVACY.md](PRIVACY.md)。
+
 - **`ohos.permission.INTERNET`**：加载网页
 - **`ohos.permission.DETECT_GESTURE`**（「动作识别」，`user_grant`）：
   - 用途：识别左手 / 右手握持，让网页内隐藏式标签扇的触发热区自动出现在握持手一侧
