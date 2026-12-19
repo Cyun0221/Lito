@@ -111,6 +111,8 @@ const GESTURE_TIPS: GestureTip[] = [
 struct Index {
   // ---- 主题 / 设计变量 ----
   @State tokens: Tokens = defaultTokens();
+  @State wallpaperPreviews: Tokens[] = [];
+  private previewCacheKey: string = '';
   @StorageProp('systemDark') @Watch('onSystemDarkChange') systemDark: boolean = false;
 
   // ---- 外观设置（持久化到 preferences）----
@@ -370,11 +372,34 @@ struct Index {
     tk.pageGlow = 'rgba(0,0,0,0)';
     tk.pageGlowSoft = 'rgba(0,0,0,0)';
     this.tokens = tk;
+    this.refreshWallpaperPreviews();
     this.applySystemBars();
   }
 
   private previewTokens(wallpaperIdx: number): Tokens {
     return buildTokens(this.isDarkNow(), this.accentIdx, wallpaperIdx, this.blurLevel, this.blurOn, this.dockRadius);
+  }
+
+  /** 设置页壁纸缩略图只依赖明暗、强调色与玻璃设置；按这些输入缓存 4 套 Tokens */
+  private refreshWallpaperPreviews(): void {
+    const key = (this.isDarkNow() ? 'd' : 'l') + '|' + this.accentIdx + '|' + this.blurLevel + '|' +
+      (this.blurOn ? '1' : '0');
+    if (key === this.previewCacheKey && this.wallpaperPreviews.length === WALLPAPER_DEFS.length) {
+      return;
+    }
+    this.previewCacheKey = key;
+    const previews: Tokens[] = [];
+    for (let i = 0; i < WALLPAPER_DEFS.length; i++) {
+      previews.push(this.previewTokens(i));
+    }
+    this.wallpaperPreviews = previews;
+  }
+
+  private wallpaperPreview(wallpaperIdx: number): Tokens {
+    if (wallpaperIdx >= 0 && wallpaperIdx < this.wallpaperPreviews.length) {
+      return this.wallpaperPreviews[wallpaperIdx];
+    }
+    return this.previewTokens(wallpaperIdx);
   }
 
   private setThemeMode(mode: number): void {
@@ -2270,7 +2295,7 @@ struct Index {
           Row({ space: 10 }) {
             ForEach(WALLPAPER_DEFS, (w: WallpaperDef, idx: number) => {
               Column({ space: 6 }) {
-                this.wallpaperThumb(this.previewTokens(idx), this.wallpaperIdx === idx)
+                this.wallpaperThumb(this.wallpaperPreview(idx), this.wallpaperIdx === idx)
                 Text(w.name)
                   .fontSize(12)
                   .fontWeight(this.wallpaperIdx === idx ? FontWeight.Medium : FontWeight.Regular)
