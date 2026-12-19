@@ -175,10 +175,10 @@ export function looksLikeUrl(raw: string): boolean {
   if (/^https?:\/\//i.test(s)) {
     return true;
   }
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) {
-    // 其它 scheme（如 about:、ftp:、mailto:）不当作普通网址
-    return /^about:blank$/i.test(s);
+  if (/^about:blank$/i.test(s)) {
+    return true;
   }
+  // 先识别带可选端口的主机名（localhost / IP / 域名），避免 host:port 被误当成自定义 scheme
   if (/^localhost(:\d+)?([\/?#].*)?$/i.test(s)) {
     return true;
   }
@@ -208,6 +208,7 @@ export function looksLikeUrl(raw: string): boolean {
     // 顶级域至少两个字母/汉字，避免把 3.14 当成网址
     return /^[a-zA-Z\u4e00-\u9fa5]{2,}$/.test(tld);
   }
+  // 其它 scheme（如 ftp:、mailto:、javascript:）不当作普通网址
   return false;
 }
 
@@ -223,10 +224,7 @@ export function normalizeUrl(raw: string): string {
   if (/^about:blank$/i.test(s)) {
     return 'about:blank';
   }
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) {
-    return '';
-  }
-  // 本机地址与局域网 IP 多数只支持 http，直接按 http 打开
+  // 本机地址与局域网 IP 多数只支持 http，直接按 http 打开（带端口的主机名优先于 scheme 判断）
   if (/^localhost(:\d+)?([\/?#].*)?$/i.test(s) || /^\d{1,3}(\.\d{1,3}){3}(:\d+)?([\/?#].*)?$/.test(s)) {
     return 'http://' + s;
   }
