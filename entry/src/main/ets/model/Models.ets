@@ -299,21 +299,35 @@ export function prettyUrl(url: string): string {
 
 export function firstLetter(text: string, fallback: string): string {
   const s = text.trim();
-  if (s.length > 0) {
-    const first = s[0];
+  const chars = Array.from(s);
+  if (chars.length > 0) {
+    const first = chars[0];
     if (/[a-zA-Z]/.test(first)) {
       return first.toUpperCase();
     }
     if (/[\u4e00-\u9fa5A-Za-z0-9]/.test(first)) {
       return first;
     }
+    // emoji 等增补平面字符（长度为 2 的代理对）完整返回，不截断成半个字符
+    if (first.length > 1) {
+      return first;
+    }
   }
-  const f = fallback.trim();
-  if (f.length > 0) {
-    const ch = f[0];
+  const fchars = Array.from(fallback.trim());
+  if (fchars.length > 0) {
+    const ch = fchars[0];
     return /[a-zA-Z]/.test(ch) ? ch.toUpperCase() : ch;
   }
   return '网';
+}
+
+/** 按 Unicode 码点截断，避免把 emoji 等代理对截成半个字符 */
+export function sliceChars(text: string, max: number): string {
+  const chars = Array.from(text);
+  if (chars.length <= max) {
+    return text;
+  }
+  return chars.slice(0, max).join('');
 }
 
 /** 根据网页标题/域名生成 favicon 字母与颜色 */
