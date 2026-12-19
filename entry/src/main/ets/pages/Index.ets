@@ -1414,6 +1414,28 @@ struct Index {
     }
   }
 
+  private handlePermissionRequest(event: OnPermissionRequestEvent): void {
+    try {
+      if (event && event.request) {
+        event.request.deny();
+      }
+    } catch (e) {
+      // ignore
+    }
+    this.toast('当前版本不支持网页摄像头 / 麦克风等权限请求');
+  }
+
+  private handleGeolocationShow(event: OnGeolocationShowEvent): void {
+    try {
+      if (event && event.geolocation) {
+        event.geolocation.invoke(event.origin, false, false);
+      }
+    } catch (e) {
+      // ignore
+    }
+    this.toast('当前版本不支持网页定位请求');
+  }
+
   private handleDownload(event: OnDownloadStartEvent): void {
     let url = '';
     try {
@@ -2743,6 +2765,13 @@ struct Index {
             })
             .onSslErrorEventReceive((event: OnSslErrorEventReceiveEvent) => {
               this.handleSslError(tab.id, event);
+            })
+            .onPermissionRequest((event: OnPermissionRequestEvent) => {
+              this.handlePermissionRequest(event);
+            })
+            .geolocationAccess(true)
+            .onGeolocationShow((event: OnGeolocationShowEvent) => {
+              this.handleGeolocationShow(event);
             })
             .onDownloadStart((event: OnDownloadStartEvent) => {
               this.handleDownload(event);
