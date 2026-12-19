@@ -174,6 +174,8 @@ struct Index {
   private mainWin: window.Window | null = null;
   private barDark: boolean = false;
   private barsApplied: boolean = false;
+  private flushTimer: number = -1;
+  private historyDirty: boolean = false;
   private handDebounceTimer: number = -1;
   private handSubscribed: boolean = false;
   private permRequesting: boolean = false;
@@ -231,6 +233,7 @@ struct Index {
       }
       this.avoidAreaWin = null;
     }
+    this.flushNow();
     this.unsubscribeHand();
   }
 
@@ -266,6 +269,7 @@ struct Index {
       clearTimeout(this.handDebounceTimer);
       this.handDebounceTimer = -1;
     }
+    this.flushNow();
     this.unsubscribeHand();
   }
 
@@ -406,6 +410,37 @@ struct Index {
     }
   }
 
+  private scheduleFlush(): void {
+    if (this.flushTimer >= 0) {
+      return;
+    }
+    this.flushTimer = setTimeout(() => {
+      this.flushTimer = -1;
+      this.flushNow();
+    }, 500);
+  }
+
+  private flushNow(): void {
+    if (this.flushTimer >= 0) {
+      clearTimeout(this.flushTimer);
+      this.flushTimer = -1;
+    }
+    const p = this.pref;
+    if (!p) {
+      return;
+    }
+    try {
+      if (this.historyDirty) {
+        p.putSync('history', JSON.stringify(this.history));
+        this.historyDirty = false;
+      }
+      p.flush().catch((_e: BusinessError) => {
+      });
+    } catch (e) {
+      // 忽略存储失败
+    }
+  }
+
   private savePref(key: string, value: preferences.ValueType): void {
     const p = this.pref;
     if (!p) {
@@ -413,8 +448,7 @@ struct Index {
     }
     try {
       p.putSync(key, value);
-      p.flush().catch((_e: BusinessError) => {
-      });
+      this.scheduleFlush();
     } catch (e) {
       // 忽略存储失败
     }
@@ -429,11 +463,8 @@ struct Index {
   }
 
   private saveHistory(): void {
-    try {
-      this.savePref('history', JSON.stringify(this.history));
-    } catch (e) {
-      // ignore
-    }
+    this.historyDirty = true;
+    this.scheduleFlush();
   }
 
   // =========================================================================
@@ -1672,7 +1703,8 @@ struct Index {
         fontColor: this.tokens.danger,
         action: () => {
           this.history = [];
-          this.savePref('history', '[]');
+          this.saveHistory();
+          this.flushNow();
           this.toast('历史记录已清空');
         }
       }
