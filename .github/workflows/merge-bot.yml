@@ -1,0 +1,171 @@
+name: Merge bot
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: merge-bot-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Validate and merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: >
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request != null &&
+       startsWith(github.event.comment.body, '/merge')) ||
+      (github.event_name == 'pull_request_target' &&
+       github.event.label.name == 'merge-bot')
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+      ACTOR: ${{ github.event.sender.login }}
+      EVENT_NAME: ${{ github.event_name }}
+      COMMENT_BODY: ${{ github.event.comment.body }}
+      LABEL_NAME: ${{ github.event.label.name }}
+    steps:
+      - name: Check trigger and actor
+        id: guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            body="$(printf '%s' "$COMMENT_BODY" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            if [ "$body" != "/merge" ]; then
+              echo "Ignoring non-/merge comment"
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif [ "$EVENT_NAME" = "pull_request_target" ]; then
+            if [ "$LABEL_NAME" != "merge-bot" ]; then
+              echo "Ignoring non merge-bot label"
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            echo "::error::Unsupported event: $EVENT_NAME"
+            exit 1
+          fi
+          if [ "$ACTOR" != "$OWNER" ]; then
+            echo "::warning::Ignoring merge request from non-owner: $ACTOR"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "proceed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout base branch
+        if: steps.guard.outputs.proceed == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        if: steps.guard.outputs.proceed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate PR gates
+        if: steps.guard.outputs.proceed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail() {
+            echo "::error::$1"
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "❌ merge bot 暂不合并：$1"
+            exit 1
+          }
+
+          pr_json="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json state,isDraft,baseRefName,headRefName,title,mergeable,labels,headRefOid)"
+
+          state="$(jq -r .state <<<"$pr_json")"
+          [ "$state" = "OPEN" ] || fail "PR 当前状态为 $state，不是 OPEN"
+
+          draft="$(jq -r .isDraft <<<"$pr_json")"
+          [ "$draft" = "false" ] || fail "PR 仍是 Draft，请先转为正式 PR"
+
+          base="$(jq -r .baseRefName <<<"$pr_json")"
+          [ "$base" = "main" ] || fail "PR 目标分支是 $base，不是 main"
+
+          head="$(jq -r .headRefName <<<"$pr_json")"
+          [ "$head" != "main" ] || fail "不能合并来自 main 的 PR"
+
+          if jq -e '.labels[] | select(.name == "do-not-merge")' >/dev/null <<<"$pr_json"; then
+            fail "PR 带有 do-not-merge 标签"
+          fi
+
+          mergeable="$(jq -r '.mergeable // "UNKNOWN"' <<<"$pr_json")"
+          [ "$mergeable" != "CONFLICTING" ] || fail "PR 存在合并冲突，请先同步 main 解决冲突"
+
+          title="$(jq -r .title <<<"$pr_json")"
+          if ! PR_TITLE="$title" node tools/check-pr-title.mjs; then
+            fail "PR 标题不符合 Conventional Commits 规范"
+          fi
+
+          sha="$(jq -r .headRefOid <<<"$pr_json")"
+          checks="$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" \
+            --jq '[.check_runs[]] | sort_by(.id) | group_by(.name) | map(last) | .[] | [.name, .status, (.conclusion // "")] | @tsv')"
+
+          # 与 .github/workflows/ci.yml 的 job name 保持一致
+          missing=""
+          for required in "Unit tests & repo checks" "PR title"; do
+            line="$(printf '%s\n' "$checks" | awk -F '\t' -v name="$required" '$1 == name { print; exit }')"
+            if [ -z "$line" ]; then
+              missing="${missing}\n- ${required}：尚未运行"
+              continue
+            fi
+            status="$(printf '%s' "$line" | cut -f2)"
+            conclusion="$(printf '%s' "$line" | cut -f3)"
+            if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+              missing="${missing}\n- ${required}：${status} / ${conclusion:-无结论}"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            fail "$(printf '必需 CI 检查未全部通过：%b' "$missing")"
+          fi
+
+      - name: Squash merge
+        if: steps.guard.outputs.proceed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          title="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json title --jq .title)"
+          head="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefName --jq .headRefName)"
+          coauthors="$(gh api "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=100" \
+            --jq '.[].commit.message' | tr -d '\r' | grep -iE '^Co-authored-by:' | sort -u || true)"
+
+          args=(pr merge "$PR_NUMBER" --repo "$REPO" --squash --subject "$title (#$PR_NUMBER)")
+          if [ -n "$coauthors" ]; then
+            args+=(--body "$coauthors")
+          fi
+
+          set +e
+          output="$(gh "${args[@]}" 2>&1)"
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "$output"
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "❌ merge bot 合并失败：$(printf '%s' "$output" | head -c 800)"
+            exit "$rc"
+          fi
+
+          if ! gh api -X DELETE "repos/$REPO/git/refs/heads/$head" >/dev/null 2>&1; then
+            echo "::warning::Merged, but failed to delete branch $head"
+          fi
+
+          merge_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json mergeCommit --jq '.mergeCommit.oid // "unknown"' 2>/dev/null || echo unknown)"
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "✅ merge bot 已完成门禁校验并以 Squash merge 合并（commit \`$merge_sha\`），已尝试清理分支 \`$head\`。"
