@@ -66,6 +66,8 @@ export function scalePathCommands(d: string, k: number): string {
   return out;
 }
 
+const iconCommandCache: Map<string, string> = new Map();
+
 @Component
 export struct GlassIcon {
   @Prop name: string = 'search';
@@ -136,6 +138,21 @@ export struct GlassIcon {
     return vp2px(this.iconSize) / 24;
   }
 
+  private scaledCommands(): string {
+    const scale = this.pixelScale();
+    const key = this.name + '|' + this.iconSize + '|' + scale;
+    const cached = iconCommandCache.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const computed = scalePathCommands(this.cmds(), scale);
+    if (iconCommandCache.size > 256) {
+      iconCommandCache.clear();
+    }
+    iconCommandCache.set(key, computed);
+    return computed;
+  }
+
   /** 线宽按图标尺寸等比缩放，保持同一套视觉粗细 */
   private strokeWidthVp(): number {
     return this.weight * this.iconSize / 24;
@@ -144,7 +161,7 @@ export struct GlassIcon {
   build() {
     Shape() {
       Path()
-        .commands(scalePathCommands(this.cmds(), this.pixelScale()))
+        .commands(this.scaledCommands())
         .fill(this.isFill() ? this.color : Color.Transparent)
         .stroke(this.isFill() ? Color.Transparent : this.color)
         .strokeWidth(this.strokeWidthVp())
