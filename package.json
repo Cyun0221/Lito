@@ -1,0 +1,16 @@
+{
+  "name": "lito",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lito HarmonyOS browser shell — test and CI tooling",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:repo": "node tools/check-repo.mjs"
+  },
+  "devDependencies": {
+    "json5": "^2.2.3",
+    "vitest": "^3.2.4"
+  }
+}

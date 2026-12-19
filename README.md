@@ -193,6 +193,18 @@ hdc install -r entry\build\default\outputs\default\entry-default-signed.hap
 powershell -ExecutionPolicy Bypass -File .\tools\deploy.ps1
 ```
 
+### 测试与 CI
+
+需要 Node.js 20+（无需 HarmonyOS SDK）：
+
+```powershell
+npm ci
+npm test
+npm run check:repo
+```
+
+GitHub Actions 会在 PR 和 push 到 `main` 时自动运行纯函数单测、仓库配置/大文件检查与 PR 标题校验；完整 HarmonyOS 构建与真机验证仍需 DevEco Studio / 真机。
+
 ---
 
 ## 权限与隐私

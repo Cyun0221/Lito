@@ -13,6 +13,10 @@ oh-package-lock.json5
 # Preview screenshot temp profile
 /tools/chrome-profile/
 
+# Node test / CI dependencies
+/node_modules/
+/coverage/
+
 # Local signing material (never commit credentials or certificates)
 *.p12
 *.p7b

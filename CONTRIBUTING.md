@@ -264,7 +264,7 @@ Co-authored-by: Codex <noreply@openai.com>
 
 ## 测试与验证
 
-当前仓库测试还在建设中（欢迎补充纯函数单测，见 Issue #12）。提交代码前至少完成以下验证：
+仓库已有基于 Vitest 的纯函数单测与 GitHub Actions CI；提交代码前至少完成以下验证：
 
 ### 应用侧
 
@@ -283,10 +283,20 @@ node tools/shoot.mjs
 
 确认 `preview/shots/` 截图更新正确，并避免引入过大的未压缩 PNG。
 
-### 单元测试（可选但欢迎）
+### 单元测试与 CI 检查
 
-- `model/Models.ets`、`model/Tokens.ets` 中的纯函数（URL 识别与规范化、颜色/对比度计算、时间格式、错误码文案等）非常适合补测试。
-- 新增测试请附上运行命令，方便维护者和 CI 执行。
+需要 Node.js 20+（不依赖 HarmonyOS SDK），在仓库根目录运行：
+
+```powershell
+npm ci
+npm test
+npm run check:repo
+```
+
+- `tests/` 下为 `model/Models.ets`、`model/Tokens.ets` 的纯函数单测（URL 识别与规范化、颜色/对比度计算、时间格式、错误码文案等）；新增行为请补充对应测试。
+- `npm run check:repo` 会校验所有 `.json` / `.json5` 配置可解析、没有误提交证书/构建产物/大文件。
+- GitHub Actions 会在 PR 和 push 到 `main` 时自动运行上述检查，并校验 PR 标题符合 Conventional Commits。
+- 完整 HarmonyOS 构建与真机验证仍需 DevEco Studio / 真机，CI 不替代真机验证。
 
 ---
 
