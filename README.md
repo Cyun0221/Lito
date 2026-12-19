@@ -187,11 +187,13 @@ entry/build/default/outputs/default/entry-default-unsigned.hap
 hdc install -r entry\build\default\outputs\default\entry-default-signed.hap
 ```
 
-仓库附带一个 Windows 一键脚本 `tools/deploy.ps1`（默认 DevEco 安装路径、使用 `hdc`，构建 → 安装 → 启动 `com.cyun.fuguang`）：
+仓库附带一个 Windows 一键脚本 `tools/deploy.ps1`（默认 DevEco 安装路径、debug 构建、使用 `hdc`，构建 → 安装 → 启动 `com.cyun.fuguang`）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\deploy.ps1
 ```
+
+可用 `-StudioPath "D:\DevEco Studio"`（或环境变量 `DEVECO_STUDIO`）指定安装路径；加 `-Release` 切换 release 构建（需先配置好 release 签名）。
 
 发布、签名、AppGallery 内测/上架与 GitHub Releases 分发流程见 [docs/RELEASE.md](docs/RELEASE.md)。
 
