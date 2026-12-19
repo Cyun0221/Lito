@@ -225,6 +225,17 @@ Co-authored-by: Codex <noreply@openai.com>
 - 评审通过后通常以 **Squash merge** 合并到 `main`，并删除已合并分支。
 - 合并后如果需要，可以继续在 Issue 中反馈后续问题。
 
+### Merge bot（维护者可选）
+
+维护者在本地完成审阅和真机验证后，可以用下面任意一种方式触发 merge bot：
+
+- 在 PR 评论中发送 `/merge`（需完全匹配）
+- 给 PR 添加 `merge-bot` 标签（首次使用需先在仓库 Labels 中创建该标签）
+
+merge bot 会再次校验：操作者是仓库 owner、PR 为 OPEN 且非 Draft、目标分支为 `main`、无 `do-not-merge` 标签、无冲突、PR 标题符合 Conventional Commits、必需 CI 检查（`Unit tests & repo checks`、`PR title`）全部通过。校验通过后以 Squash merge 合并、保留提交中的 `Co-authored-by` 尾注并删除分支；失败时只在 PR 评论说明原因，不会合并。
+
+> 非 owner 的评论/标签会被忽略；AI 代理不得触发 `/merge`、添加 `merge-bot` 标签或自行合并 PR。
+
 ---
 
 ## 代码与设计约定

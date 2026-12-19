@@ -21,6 +21,7 @@ Lito 是一个用 ArkUI + ArkWeb 手写的 HarmonyOS（API 21 / HarmonyOS 7）�
 - 预览截图：Node.js 20+ 与本机 Chrome，运行 `node tools/shoot.mjs`（必要时设置 `CHROME_PATH`）。
 - **没有真机 / DevEco 构建环境时不要声称已完成真机验证**。涉及 ArkWeb、系统栏、手势、权限、标签扇等改动，应开 Draft PR 并写明已做的静态/离线检查与待真机验证的步骤，由维护者验证后再合并。
 - 除非维护者明确要求，AI 代理不要直接合并 PR，也不要直接推送 `main`（仓库规则要求通过 PR）。
+- AI 代理不得评论 `/merge`、添加 `merge-bot` 标签或通过其他方式触发 merge bot；合并决定必须由维护者在审阅/真机验证后亲自做出。
 
 ## 代码与设计约定
 
