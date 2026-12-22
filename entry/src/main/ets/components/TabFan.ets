@@ -1,5 +1,5 @@
 import { Tokens, forDark } from '../model/Tokens';
-import { TabItem, fallbackTint, firstLetter } from '../model/Models';
+import { TabItem, fallbackTint, firstLetter, sliceChars } from '../model/Models';
 import { GlassIcon } from './Icons';
 
 const FAN_HOLD_MS: number = 800;
@@ -468,7 +468,7 @@ export struct TabFan {
       s = tab.domain.length > 0 ? tab.domain : '网页';
     }
     if (s.length > 6) {
-      return s.substring(0, 6) + '…';
+      return sliceChars(s, 6) + '…';
     }
     return s;
   }

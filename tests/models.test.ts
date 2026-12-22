@@ -35,6 +35,7 @@ import {
   prettyUrl,
   readableColor,
   resolveInput,
+  sliceChars,
   tintFromRgb
 } from '../entry/src/main/ets/model/Models.ets';
 
@@ -159,6 +160,14 @@ describe('labels, colors and identity', () => {
     expect(firstLetter('', 'github.com')).toBe('G');
     expect(firstLetter('', '')).toBe('网');
     expect(firstLetter('   ', '   ')).toBe('网');
+  });
+
+  it('handles emoji and other surrogate pairs without splitting them', () => {
+    expect(firstLetter('😀 快乐', '')).toBe('😀');
+    expect(firstLetter('', '🚀.example')).toBe('🚀');
+    expect(sliceChars('😀😀😀', 2)).toBe('😀😀');
+    expect(sliceChars('😀😀😀', 5)).toBe('😀😀😀');
+    expect(sliceChars('ab😀cd', 3)).toBe('ab😀');
   });
 
   it('computes luminance and readable colors', () => {

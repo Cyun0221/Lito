@@ -52,6 +52,7 @@ import {
   pageIdentity,
   parseHistory,
   parseQuickLinks,
+  sliceChars,
   tintFromRgb
 } from '../model/Models';
 import { WallpaperBackdrop } from '../components/Backdrop';
@@ -1649,7 +1650,7 @@ struct Index {
       return;
     }
     const rawLabel = tab.title.length > 0 ? tab.title : tab.domain;
-    const label = rawLabel.trim().substring(0, 6).trim();
+    const label = sliceChars(rawLabel.trim(), 6).trim();
     const letter = firstLetter(label, tab.domain);
     const color = tab.tintDeep.length > 0 ? tab.tintDeep : fallbackTint(tab.domain).deep;
     const link = new QuickLink(this.nextLinkId, label, tab.url, letter, color);
