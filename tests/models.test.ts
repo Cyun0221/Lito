@@ -90,6 +90,8 @@ describe('scheme and URL helpers', () => {
     expect(looksLikeUrl('https://example.com/path')).toBe(true);
     expect(looksLikeUrl('http://localhost:8080')).toBe(true);
     expect(looksLikeUrl('localhost')).toBe(true);
+    expect(looksLikeUrl('localhost:8080')).toBe(true);
+    expect(looksLikeUrl('example.com:8080/path?q=1')).toBe(true);
     expect(looksLikeUrl('127.0.0.1:8080/path')).toBe(true);
     expect(looksLikeUrl('中文.中国')).toBe(true);
     expect(looksLikeUrl('about:blank')).toBe(true);
@@ -103,14 +105,14 @@ describe('scheme and URL helpers', () => {
     expect(looksLikeUrl('')).toBe(false);
   });
 
-  it.todo('recognizes bare hostnames with explicit port (see #44)');
-
   it('normalizes user input to a loadable URL', () => {
     expect(normalizeUrl('example.com')).toBe('https://example.com');
     expect(normalizeUrl('  example.com/path  ')).toBe('https://example.com/path');
     expect(normalizeUrl('https://example.com/a')).toBe('https://example.com/a');
     expect(normalizeUrl('HTTP://example.com')).toBe('HTTP://example.com');
     expect(normalizeUrl('localhost')).toBe('http://localhost');
+    expect(normalizeUrl('localhost:8080')).toBe('http://localhost:8080');
+    expect(normalizeUrl('example.com:8080/path')).toBe('https://example.com:8080/path');
     expect(normalizeUrl('192.168.1.10:8080/a')).toBe('http://192.168.1.10:8080/a');
     expect(normalizeUrl('about:blank')).toBe('about:blank');
     expect(normalizeUrl('hello world')).toBe('');
