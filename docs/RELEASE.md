@@ -9,8 +9,8 @@
 - [ ] 合入 P0/P1 修复（新窗口处理、系统栏、preferences 校验、安全配置、SSL/权限/深链等）
 - [ ] 真机回归：首页手势、搜索/地址栏、常去、标签页、标签扇、历史、设置持久化、错误页、系统返回键
 - [ ] 更新版本：`AppScope/app.json5` 的 `versionCode` 与 `versionName` 同步递增
-- [ ] 更新 `CHANGELOG` / Release Notes（功能、修复、已知限制）
-- [ ] `PRIVACY.md` 与实际行为一致；清理 Cookie/缓存的说明同步（见 Issue #72）
+- [ ] 更新 `CHANGELOG.md` / Release Notes（功能、修复、已知限制）
+- [ ] `PRIVACY.md` 与实际行为一致；清除 Cookie / 缓存 / 网页数据的说明同步
 - [ ] 检查 `build-profile.json5` 中的 `targetSdkVersion` / `compatibleSdkVersion` 与声明支持设备一致
 - [ ] 检查 `module.json5` 权限与 `reason` 文案；不新增未说明权限
 - [ ] 确认没有提交任何签名材料、密码、`local.properties`、构建产物

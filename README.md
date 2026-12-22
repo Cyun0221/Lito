@@ -101,6 +101,8 @@ Lito 是一个用 **ArkUI + ArkWeb** 从零手写的 **HarmonyOS 7（纯血鸿�
 - 「融合网页色彩」：从网站 favicon 提取主色，用于标签卡片渐变与底栏地址胶囊 / 标签数徽标描边
 - 标签扇触发位置：跟随握持手（默认）/ 左侧 / 右侧
 - 搜索引擎、手势说明卡片、恢复默认外观
+- **清除浏览数据**：一次性清除 Cookie、网页缓存、网站存储数据（DOM Storage / Web SQL）与各标签浏览历史，外观设置与常去快捷方式保留
+- **关于与开源许可**：显示应用版本、MIT 许可、字体 OFL 说明与隐私摘要，可复制隐私政策链接或打开仓库
 - 所有改动即时生效，并保存到本地 `preferences`
 
 ---
@@ -205,9 +207,10 @@ powershell -ExecutionPolicy Bypass -File .\tools\deploy.ps1
 npm ci
 npm test
 npm run check:repo
+npm run check:scripts
 ```
 
-GitHub Actions 会在 PR 和 push 到 `main` 时自动运行纯函数单测、仓库配置/大文件检查与 PR 标题校验；完整 HarmonyOS 构建与真机验证仍需 DevEco Studio / 真机。
+GitHub Actions 会在 PR 和 push 到 `main` 时自动运行纯函数单测、仓库配置/大文件检查、`tools/*.mjs` 语法检查与 PR 标题校验；完整 HarmonyOS 构建与真机验证仍需 DevEco Studio / 真机。
 
 ---
 
@@ -241,7 +244,8 @@ Lito/
 │     │  ├─ entryability/EntryAbility.ets   全屏窗口、透明系统栏、主题同步
 │     │  ├─ model/
 │     │  │  ├─ Tokens.ets            ★ 设计变量、主题 / 强调色 / 壁纸 / 玻璃质感计算
-│     │  │  └─ Models.ets            数据模型、URL 识别、URL 规范化、错误文案、时间格式
+│     │  │  ├─ Models.ets            数据模型、URL 识别、URL 规范化、存储解析、错误文案、时间格式
+│     │  │  └─ Logger.ets            hilog 错误 / 警告日志封装（不记录隐私内容）
 │     │  ├─ components/
 │     │  │  ├─ Icons.ets             自绘线性图标（Path 按 vp→px 缩放）
 │     │  │  ├─ Backdrop.ets          极光壁纸（底色 + 四团径向柔光）
@@ -258,10 +262,19 @@ Lito/
 │  ├─ frame.html                     390×844 截图辅助页
 │  ├─ shots/                         预览截图（home / quick / manage / fan-* / omnibox-empty 等）
 │  └─ mockups/                       设计过程 mockup 与字标字体对比图
+├─ tests/
+│  ├─ models.test.ts                 Models.ets 纯函数单测
+│  └─ tokens.test.ts                 Tokens.ets 纯函数单测
 ├─ tools/
 │  ├─ shoot.mjs                      headless Chrome 截图脚本（Node.js 20+）
+│  ├─ check-repo.mjs                 仓库 JSON / 禁用文件 / 大文件检查
+│  ├─ check-pr-title.mjs             PR 标题 Conventional Commits 校验
 │  ├─ deploy.ps1                     构建 → hdc 安装 → 启动（Windows / DevEco 默认路径）
 │  ├─ icon_background.html / icon_foreground.html / icons/   应用图标源文件与导出
+├─ .github/workflows/                CI（单测 / 仓库检查 / PR 标题）与 merge bot
+├─ vitest.config.mjs                 Vitest .ets 加载与转换配置
+├─ CONTRIBUTING.md / AGENTS.md / PRIVACY.md / SECURITY.md / CHANGELOG.md
+├─ docs/RELEASE.md                   签名、AppGallery 与 GitHub Releases 指南
 └─ README.md
 ```
 
@@ -275,7 +288,7 @@ Lito/
 - **搜索面板空状态**：`OmniboxPanel` 在输入为空时只渲染输入行 + 取消，开始打字才展开动作与历史匹配；顶部面板打开时 `HomeView` 传 `hideContent: sheet === OV_OMNIBOX`，首页字标与搜索框整块隐藏。
 - **上滑常去 & 常去管理**：`quickSheet()`（只含小把手 + `quickGrid()`）与 `quickManageSheet()`（带标题、说明、完成按钮）共用 4 列 `quickTile()` 网格；长按图标确认移除，点按用当前标签打开；数据为 `quickLinks`（默认 8、最多 12）。
 - **隐藏式标签扇**：网页模式且标签 ≥ 2 时挂载；根 `Stack` 设 `HitTestMode.None`，只有透明热区 / 扇面 / 遮罩接收触摸，平时不挡网页。热区 64 × 104vp 贴握持侧边缘、底栏上方 8vp；扇形半径 110vp，其它标签按 `lastUsed` 降序取最多 4 个，左右手镜像。按住进度由 `setInterval` 驱动，满 800ms 展开；提前松手取消；展开后按住拖选用 `windowX / windowY` 计算命中。
-- **智感握姿与权限**：`holdingHandChanged` 回调必须用稳定的函数引用，才能在 `onPageHide` / `aboutToDisappear` 正确 `motion.off`；状态映射为 `LEFT_HAND_HELD → 左`，其余（`RIGHT / BOTH / NOT_HELD / UNKNOWN`）→ 右，250ms 防抖后换边。项目 `deviceTypes` 包含 tablet，编译时 `motion` 的 `@syscap` 警告属预期；运行时错误会 catch 并回退右侧。
+- **智感握姿与权限**：`holdingHandChanged` 回调必须用稳定的函数引用，才能在 `onPageHide` / `aboutToDisappear` 正确 `motion.off`；状态映射为 `LEFT_HAND_HELD → 左`，其余（`RIGHT / BOTH / NOT_HELD / UNKNOWN`）→ 右，250ms 防抖后换边。项目 `deviceTypes` 仅声明 `phone` 并锁定竖屏；运行时不支持或订阅失败会 catch 并回退右侧。
 - **多标签 Web 保留**：每个访问过网页的标签在 `ForEach` 中保留独立 `Web` 组件与 `WebviewController`，切换只改 `visibility`；非当前标签额外设置 `HitTestMode.None` + 负 `zIndex`，挂载后显式 `setScrollable(true)`，避免旧标签抢触摸或网页无法滚动。
 - **状态栏避让**：`EntryAbility` 全屏布局 + 透明系统栏；`Index` 通过 `window.getWindowAvoidArea()` 读取状态栏 / 挖孔 / 导航条高度（`insetTop / insetBottom`），首页与网页层顶部留白，状态栏背后只露壁纸或 App 底色。
 - **融合网页色彩**：`onFaviconReceived` → `effectKit.createColorPicker` 取主色 / 最高饱和度色 → `tintPastel / tintDeep`；灰色图标回退到 6 套域名散列备用色之一。用于标签页卡片渐变、菜单图标色、常去图标色，以及开启融合时的底栏描边。

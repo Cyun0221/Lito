@@ -56,6 +56,8 @@ node tools/shoot.mjs
 
 ## 如何提 Issue
 
+在 GitHub 新建 Issue 时，优先选择仓库提供的 **Bug 报告** 或 **功能建议 / 任务** 模板；模板字段与下方要求一致。
+
 ### 提之前
 
 1. 搜索是否已有相同或相近的 Issue。
@@ -197,6 +199,8 @@ Co-authored-by: Codex <noreply@openai.com>
 
 ## 如何提 PR
 
+创建 PR 时请使用仓库的 PR 模板填写描述（改动内容、验证方式、未验证项、数据影响与 AI 协助说明）。
+
 ### PR 标题与描述
 
 - 标题遵循提交信息规范，例如 `fix(tabs): clean up retry timers on close`。
@@ -302,10 +306,12 @@ node tools/shoot.mjs
 npm ci
 npm test
 npm run check:repo
+npm run check:scripts
 ```
 
 - `tests/` 下为 `model/Models.ets`、`model/Tokens.ets` 的纯函数单测（URL 识别与规范化、颜色/对比度计算、时间格式、错误码文案等）；新增行为请补充对应测试。
 - `npm run check:repo` 会校验所有 `.json` / `.json5` 配置可解析、没有误提交证书/构建产物/大文件。
+- `npm run check:scripts` 会校验 `tools/*.mjs` 语法。
 - GitHub Actions 会在 PR 和 push 到 `main` 时自动运行上述检查，并校验 PR 标题符合 Conventional Commits。
 - 完整 HarmonyOS 构建与真机验证仍需 DevEco Studio / 真机，CI 不替代真机验证。
 
@@ -322,7 +328,7 @@ npm run check:repo
 
 ## 安全与隐私
 
-- **不要公开披露安全漏洞细节**：如果发现可能被利用的安全问题（例如任意页面权限绕过、恶意深链、证书校验、外部链接处理等），请先通过 GitHub 私下联系维护者 [@Cyun0221](https://github.com/Cyun0221)，不要在公开 Issue 中贴出利用细节。
+- **不要公开披露安全漏洞细节**：如果发现可能被利用的安全问题（例如任意页面权限绕过、恶意深链、证书校验、外部链接处理等），请先通过 GitHub 私下联系维护者 [@Cyun0221](https://github.com/Cyun0221)，不要在公开 Issue 中贴出利用细节；报告范围与流程见 [SECURITY.md](SECURITY.md)。
 - 不要在 Issue / PR / 日志中暴露签名凭据、设备敏感信息或他人隐私数据。
 
 ---
