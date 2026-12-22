@@ -267,7 +267,7 @@ export struct TabFan {
       } else {
         this.holdProgress = p > 0 ? p : 0;
       }
-    }, 24);
+    }, 50);
   }
 
   private openFan(): void {
