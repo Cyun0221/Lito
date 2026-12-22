@@ -61,6 +61,8 @@ export struct HomeView {
     })
     .border({ width: 1, color: this.tokens.glassBorder })
     .shadow({ radius: 26, color: this.tokens.shadow, offsetX: 0, offsetY: 10 })
+    .accessibilityGroup(true)
+    .accessibilityText('搜索或输入网址')
     .onClick(() => {
       this.onOpenSearch();
     })
@@ -78,6 +80,7 @@ export struct HomeView {
               .height(57)
               .objectFit(ImageFit.Contain)
               .hitTestBehavior(HitTestMode.None)
+              .accessibilityLevel('no')
             Circle()
               .width(6)
               .height(6)
