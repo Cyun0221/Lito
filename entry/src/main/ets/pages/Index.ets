@@ -34,9 +34,11 @@ import {
   DEFAULT_WALLPAPER_IDX,
   HistoryItem,
   MAX_HISTORY,
+  MAX_QUICK_LINKS,
   MAX_TABS,
   PREF_NAME,
   QuickLink,
+  STORE_VERSION,
   TabItem,
   TintDef,
   defaultQuickLinks,
@@ -48,6 +50,8 @@ import {
   getScheme,
   isWebUrl,
   pageIdentity,
+  parseHistory,
+  parseQuickLinks,
   tintFromRgb
 } from '../model/Models';
 import { WallpaperBackdrop } from '../components/Backdrop';
@@ -247,6 +251,54 @@ struct Index {
   // 存储
   // =========================================================================
 
+  private prefNumber(key: string, fallback: number): number {
+    const p = this.pref;
+    if (!p) {
+      return fallback;
+    }
+    try {
+      const v = p.getSync(key, fallback);
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        return v;
+      }
+    } catch (e) {
+      // 单个 key 读取失败时只回退这一项
+    }
+    return fallback;
+  }
+
+  private prefBoolean(key: string, fallback: boolean): boolean {
+    const p = this.pref;
+    if (!p) {
+      return fallback;
+    }
+    try {
+      const v = p.getSync(key, fallback);
+      if (typeof v === 'boolean') {
+        return v;
+      }
+    } catch (e) {
+      // ignore
+    }
+    return fallback;
+  }
+
+  private prefString(key: string, fallback: string): string {
+    const p = this.pref;
+    if (!p) {
+      return fallback;
+    }
+    try {
+      const v = p.getSync(key, fallback);
+      if (typeof v === 'string') {
+        return v;
+      }
+    } catch (e) {
+      // ignore
+    }
+    return fallback;
+  }
+
   private loadStore(): void {
     try {
       const ctx = getContext(this) as common.UIAbilityContext;
@@ -255,38 +307,48 @@ struct Index {
       this.pref = null;
       return;
     }
-    const p = this.pref;
-    if (!p) {
+    if (!this.pref) {
       return;
     }
-    try {
-      this.themeMode = p.getSync('themeMode', DEFAULT_THEME_MODE) as number;
-      this.accentIdx = p.getSync('accentIdx', DEFAULT_ACCENT_IDX) as number;
-      this.wallpaperIdx = p.getSync('wallpaperIdx', DEFAULT_WALLPAPER_IDX) as number;
-      this.blurLevel = p.getSync('blurLevel', DEFAULT_BLUR_LEVEL) as number;
-      this.blurOn = p.getSync('blurOn', DEFAULT_BLUR_ON) as boolean;
-      this.dockRadius = p.getSync('dockRadius', DEFAULT_DOCK_RADIUS) as number;
-      this.dynamicTint = p.getSync('dynamicTint', DEFAULT_DYNAMIC_TINT) as boolean;
-      this.engineIdx = p.getSync('engineIdx', DEFAULT_ENGINE_IDX) as number;
-      this.fanSide = p.getSync('fanSide', FAN_SIDE_FOLLOW) as number;
-      this.fanHintShown = p.getSync('fanHintShown', false) as boolean;
 
-      const ql = p.getSync('quickLinks', '') as string;
-      if (ql.length > 2) {
-        const parsed = JSON.parse(ql) as QuickLink[];
-        if (parsed && parsed.length > 0) {
+    // 每项独立读取：单个 key 类型不符或读取失败时只回退该 key 的默认值
+    this.themeMode = this.prefNumber('themeMode', DEFAULT_THEME_MODE);
+    this.accentIdx = this.prefNumber('accentIdx', DEFAULT_ACCENT_IDX);
+    this.wallpaperIdx = this.prefNumber('wallpaperIdx', DEFAULT_WALLPAPER_IDX);
+    this.blurLevel = this.prefNumber('blurLevel', DEFAULT_BLUR_LEVEL);
+    this.blurOn = this.prefBoolean('blurOn', DEFAULT_BLUR_ON);
+    this.dockRadius = this.prefNumber('dockRadius', DEFAULT_DOCK_RADIUS);
+    this.dynamicTint = this.prefBoolean('dynamicTint', DEFAULT_DYNAMIC_TINT);
+    this.engineIdx = this.prefNumber('engineIdx', DEFAULT_ENGINE_IDX);
+    this.fanSide = this.prefNumber('fanSide', FAN_SIDE_FOLLOW);
+    this.fanHintShown = this.prefBoolean('fanHintShown', false);
+
+    const ql = this.prefString('quickLinks', '');
+    if (ql.length > 0) {
+      try {
+        const parsed = parseQuickLinks(ql);
+        if (parsed !== null) {
           this.quickLinks = parsed;
         }
+      } catch (e) {
+        // 数据损坏时保留默认值
       }
-      const hs = p.getSync('history', '') as string;
-      if (hs.length > 2) {
-        const parsedH = JSON.parse(hs) as HistoryItem[];
-        if (parsedH) {
+    }
+    const hs = this.prefString('history', '');
+    if (hs.length > 0) {
+      try {
+        const parsedH = parseHistory(hs);
+        if (parsedH !== null) {
           this.history = parsedH;
         }
+      } catch (e) {
+        // 数据损坏时保留默认值
       }
-    } catch (e) {
-      // 数据损坏时保留默认值
+    }
+
+    const version = this.prefNumber('storeVersion', 0);
+    if (version < STORE_VERSION) {
+      this.savePref('storeVersion', STORE_VERSION);
     }
 
     // 兜底修正越界值
@@ -1423,8 +1485,8 @@ struct Index {
         return;
       }
     }
-    if (this.quickLinks.length >= 12) {
-      this.toast('「常去」最多 12 个，长按可移除不需要的');
+    if (this.quickLinks.length >= MAX_QUICK_LINKS) {
+      this.toast('「常去」最多 ' + MAX_QUICK_LINKS + ' 个，长按可移除不需要的');
       return;
     }
     const rawLabel = tab.title.length > 0 ? tab.title : tab.domain;
