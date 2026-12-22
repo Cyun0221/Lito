@@ -171,6 +171,9 @@ struct Index {
   private nextLinkId: number = 100;
   private pref: preferences.Preferences | null = null;
   private historyTimer: number = -1;
+  private mainWin: window.Window | null = null;
+  private barDark: boolean = false;
+  private barsApplied: boolean = false;
   private handDebounceTimer: number = -1;
   private handSubscribed: boolean = false;
   private permRequesting: boolean = false;
@@ -729,6 +732,9 @@ struct Index {
           return;
         }
         this.avoidAreaWin = win;
+        if (!this.mainWin) {
+          this.mainWin = win;
+        }
         this.applyAvoidAreas(win);
         try {
           win.on('avoidAreaChange', this.avoidAreaCallback);
@@ -761,31 +767,41 @@ struct Index {
     }
   }
 
-  /**
-   * 状态栏图标该用深色还是浅色。
-   * 网页区域从状态栏下方开始，状态栏背后始终是 App 自己的底色 / 壁纸，所以图标颜色跟随 App 主题即可。
-   */
-  private statusIconsDark(): boolean {
-    return !this.isDarkNow();
-  }
 
   private applySystemBars(): void {
+    const dark = this.isDarkNow();
+    if (this.barsApplied && this.barDark === dark) {
+      return;
+    }
+    const cached = this.mainWin;
+    if (cached) {
+      this.applySystemBarProps(cached, dark);
+      return;
+    }
     try {
       window.getLastWindow(getContext(this) as common.UIAbilityContext).then((win: window.Window) => {
-        try {
-          const color = this.statusIconsDark() ? '#0D1626' : '#F2F6FD';
-          win.setWindowSystemBarProperties({
-            statusBarColor: '#00000000',
-            statusBarContentColor: color,
-            navigationBarColor: '#00000000',
-            navigationBarContentColor: color
-          }).catch((_e: BusinessError) => {
-          });
-        } catch (e) {
-          // ignore
-        }
+        const target = this.mainWin ? this.mainWin : win;
+        this.mainWin = target;
+        this.applySystemBarProps(target, this.isDarkNow());
       }).catch((_e: BusinessError) => {
       });
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  private applySystemBarProps(win: window.Window, dark: boolean): void {
+    const color = dark ? '#F2F6FD' : '#0D1626';
+    try {
+      win.setWindowSystemBarProperties({
+        statusBarColor: '#00000000',
+        statusBarContentColor: color,
+        navigationBarColor: '#00000000',
+        navigationBarContentColor: color
+      }).catch((_e: BusinessError) => {
+      });
+      this.barDark = dark;
+      this.barsApplied = true;
     } catch (e) {
       // ignore
     }
