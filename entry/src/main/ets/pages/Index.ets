@@ -846,17 +846,22 @@ struct Index {
     this.refreshTokens();
   }
 
-  private openNewTab(url: string): void {
+  /**
+   * 新建网页标签。
+   * blankSource 为 true 时 Web 的 src 留空，由 ArkWeb 内核通过 onWindowNew 绑定的控制器加载目标页，
+   * 避免与内核的导航请求重复加载。
+   */
+  private openNewTab(url: string, blankSource: boolean = false): TabItem | undefined {
     if (this.tabs.length >= MAX_TABS) {
       this.toast('最多同时打开 ' + MAX_TABS + ' 个标签页');
-      return;
+      return undefined;
     }
     const t = new TabItem();
     t.id = this.nextTabId;
     this.nextTabId += 1;
     t.isHome = false;
     t.hasWeb = true;
-    t.initialUrl = url;
+    t.initialUrl = blankSource ? '' : url;
     t.url = url;
     t.domain = getDomain(url);
     t.loading = true;
@@ -872,6 +877,7 @@ struct Index {
     this.touchTabs();
     this.syncChrome(t);
     this.refreshTokens();
+    return t;
   }
 
   /**
@@ -1260,6 +1266,15 @@ struct Index {
     this.touchTabs();
   }
 
+  private releaseWindowHandler(event: OnWindowNewEvent): void {
+    try {
+      // 通知 Web 内核不创建子窗口，避免渲染进程一直等待而阻塞
+      event.handler.setWebController(null);
+    } catch (e) {
+      // ignore
+    }
+  }
+
   private handleWindowNew(event: OnWindowNewEvent): void {
     let url = '';
     try {
@@ -1267,8 +1282,22 @@ struct Index {
     } catch (e) {
       url = '';
     }
-    if (url && url.length > 0) {
-      this.openNewTab(url);
+    const target = url.trim();
+    if (target.length === 0) {
+      this.releaseWindowHandler(event);
+      return;
+    }
+    const tab = this.openNewTab(target, true);
+    if (!tab) {
+      this.releaseWindowHandler(event);
+      return;
+    }
+    try {
+      event.handler.setWebController(this.getController(tab.id));
+    } catch (e) {
+      // 绑定失败时通知内核放弃新窗口，并清理刚创建的标签
+      this.releaseWindowHandler(event);
+      this.closeTab(tab.id);
     }
   }
 
@@ -2566,8 +2595,18 @@ struct Index {
             .zoomAccess(false)
             .verticalScrollBarAccess(false)
             .horizontalScrollBarAccess(false)
+            .multiWindowAccess(true)
+            .allowWindowOpenMethod(false)
             .mixedMode(MixedMode.All)
             .darkMode(this.tokens.dark ? WebDarkMode.On : WebDarkMode.Off)
+            .onWindowExit(() => {
+              this.closeTab(tab.id);
+            })
+            .onActivateContent(() => {
+              if (this.activeId !== tab.id) {
+                this.switchTab(tab.id);
+              }
+            })
             .onControllerAttached(() => {
               this.handleAttached(tab.id);
             })
