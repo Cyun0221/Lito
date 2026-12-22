@@ -48,6 +48,10 @@ import {
   formatHistoryTime,
   getDomain,
   getScheme,
+  historyItemColor,
+  historyItemDomain,
+  historyItemLetter,
+  historyItemTitle,
   isWebUrl,
   pageIdentity,
   parseHistory,
@@ -2351,10 +2355,10 @@ struct Index {
             ListItem() {
               Row({ space: 12 }) {
                 Stack() {
-                  Text(this.historyLetter(item))
+                  Text(historyItemLetter(item))
                     .fontSize(15)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(this.historyColor(item))
+                    .fontColor(historyItemColor(item, this.tokens.dark))
                 }
                 .width(38)
                 .height(38)
@@ -2363,13 +2367,13 @@ struct Index {
                 .border({ width: 1, color: this.tokens.glassBorderSoft })
 
                 Column({ space: 2 }) {
-                  Text(this.historyTitle(item))
+                  Text(historyItemTitle(item))
                     .fontSize(14.5)
                     .fontWeight(FontWeight.Medium)
                     .fontColor(this.tokens.ink)
                     .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  Text(this.historyDomain(item))
+                  Text(historyItemDomain(item))
                     .fontSize(12)
                     .fontColor(this.tokens.ink3)
                     .maxLines(1)
@@ -2412,31 +2416,6 @@ struct Index {
     })
     .border({ width: 1, color: this.tokens.glassBorder })
     .shadow({ radius: 40, color: this.tokens.shadow, offsetX: 0, offsetY: -4 })
-  }
-
-  private historyLetter(item: HistoryItem): string {
-    return firstLetter(item.title, getDomain(item.url));
-  }
-
-  private historyColor(item: HistoryItem): string {
-    const d = getDomain(item.url);
-    if (item.tintDeep.length > 0) {
-      return forDark(item.tintDeep, this.tokens.dark);
-    }
-    return forDark(fallbackTint(d).deep, this.tokens.dark);
-  }
-
-  private historyTitle(item: HistoryItem): string {
-    if (item.title.length > 0) {
-      return item.title;
-    }
-    const d = getDomain(item.url);
-    return d.length > 0 ? d : item.url;
-  }
-
-  private historyDomain(item: HistoryItem): string {
-    const d = getDomain(item.url);
-    return d.length > 0 ? d : item.url;
   }
 
   @Builder

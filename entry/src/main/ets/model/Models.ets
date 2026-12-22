@@ -1,4 +1,4 @@
-import { ENGINE_URLS, darken, hexToRgb, lighten, toHex } from './Tokens';
+import { ENGINE_URLS, darken, forDark, hexToRgb, lighten, toHex } from './Tokens';
 
 export const PREF_NAME: string = 'fuguang_store';
 
@@ -334,6 +334,29 @@ export function pageIdentity(title: string, domain: string, tintPastel: string, 
   const useFallback = tintPastel.length === 0 || tintDeep.length === 0;
   const t = useFallback ? fallbackTint(domain.length > 0 ? domain : title) : new TintDef(tintPastel, tintDeep);
   return t;
+}
+
+/** 历史记录的图标首字母、标题、域名与颜色（Index 历史面板与 OmniboxPanel 共用） */
+export function historyItemLetter(item: HistoryItem): string {
+  return firstLetter(item.title, getDomain(item.url));
+}
+
+export function historyItemColor(item: HistoryItem, dark: boolean): string {
+  const domain = getDomain(item.url);
+  const deep = item.tintDeep.length > 0 ? item.tintDeep : fallbackTint(domain).deep;
+  return forDark(deep, dark);
+}
+
+export function historyItemTitle(item: HistoryItem): string {
+  if (item.title.length > 0) {
+    return item.title;
+  }
+  return historyItemDomain(item);
+}
+
+export function historyItemDomain(item: HistoryItem): string {
+  const domain = getDomain(item.url);
+  return domain.length > 0 ? domain : item.url;
 }
 
 function isHexColor(value: string): boolean {
