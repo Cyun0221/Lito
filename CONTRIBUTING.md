@@ -244,6 +244,8 @@ merge bot 会再次校验：操作者是仓库 owner、PR 为 OPEN 且非 Draft�
 
 ## 代码与设计约定
 
+整体遵循 **如无必要，勿增实体**：新增入口、组件、依赖、权限、状态或文案前先判断是否必要，优先复用或删除而不是叠加；安全、隐私、无障碍与数据兼容不因极简而妥协。
+
 ### ArkTS / ArkUI
 
 - 沿用现有目录结构：`entry/src/main/ets/{entryability,model,components,pages}`；新增文件前先看是否已有可复用的模块。
