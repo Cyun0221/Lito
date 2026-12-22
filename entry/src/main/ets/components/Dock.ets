@@ -44,6 +44,7 @@ export struct BrowserDock {
       .width(40)
       .height(44)
       .justifyContent(FlexAlign.Center)
+      .accessibilityText('后退')
       .onClick(() => {
         if (this.canBack) {
           this.onBack();
@@ -58,6 +59,7 @@ export struct BrowserDock {
       .width(40)
       .height(44)
       .justifyContent(FlexAlign.Center)
+      .accessibilityText('前进')
       .onClick(() => {
         if (this.canForward) {
           this.onForward();
@@ -97,6 +99,7 @@ export struct BrowserDock {
       .borderRadius(20)
       .backgroundColor(this.tokens.glassSoft)
       .border({ width: 1, color: this.tintLine })
+      .accessibilityText('地址栏，当前 ' + (this.domain.length > 0 ? this.domain : '空白页'))
       .onClick(() => {
         this.onAddress();
       })
@@ -121,6 +124,7 @@ export struct BrowserDock {
       .height(44)
       .justifyContent(FlexAlign.Center)
       .margin({ left: 2 })
+      .accessibilityText('标签页，共 ' + this.tabCount + ' 个')
       .onClick(() => {
         this.onTabs();
       })
@@ -133,6 +137,7 @@ export struct BrowserDock {
       .width(40)
       .height(44)
       .justifyContent(FlexAlign.Center)
+      .accessibilityText('菜单')
       .onClick(() => {
         this.onMenu();
       })

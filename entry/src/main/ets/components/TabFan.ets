@@ -529,6 +529,7 @@ export struct TabFan {
       })
       .scale({ x: this.isHot(spot.tab) ? 1.12 : 1, y: this.isHot(spot.tab) ? 1.12 : 1 })
       .animation({ duration: 140, curve: Curve.FastOutSlowIn })
+      .accessibilityText('切换到 ' + this.fanLabel(spot.tab))
       .onClick(() => {
         this.pickTab(spot.tab.id);
       })
@@ -549,6 +550,7 @@ export struct TabFan {
         .borderRadius(10)
         .margin({ top: 3 })
         .animation({ duration: 140, curve: Curve.FastOutSlowIn })
+        .accessibilityText('切换到 ' + this.fanLabel(spot.tab))
         .onClick(() => {
           this.pickTab(spot.tab.id);
         })

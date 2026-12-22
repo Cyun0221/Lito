@@ -2199,6 +2199,7 @@ struct Index {
       .width('100%')
       .padding({ top: 4, bottom: 4 })
       .borderRadius(22)
+      .accessibilityText('打开 ' + link.label)
       .onClick(() => {
         this.navigate(link.url);
       })
@@ -2628,6 +2629,7 @@ struct Index {
                 width: this.accentIdx === idx ? 2 : 0,
                 color: this.accentIdx === idx ? this.tokens.ink : Color.Transparent
               })
+              .accessibilityText(a.name + ' 强调色')
               .onClick(() => {
                 this.setAccent(idx);
               })
