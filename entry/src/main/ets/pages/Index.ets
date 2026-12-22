@@ -170,7 +170,7 @@ struct Index {
   private nextTabId: number = 1;
   private nextLinkId: number = 100;
   private pref: preferences.Preferences | null = null;
-  private clockTimer: number = -1;
+  private historyTimer: number = -1;
   private handDebounceTimer: number = -1;
   private handSubscribed: boolean = false;
   private permRequesting: boolean = false;
@@ -210,16 +210,10 @@ struct Index {
     this.refreshTokens();
     this.initInsets();
     this.openInitialTab();
-    this.clockTimer = setInterval(() => {
-      this.nowMs = Date.now();
-    }, 15000);
   }
 
   aboutToDisappear(): void {
-    if (this.clockTimer >= 0) {
-      clearInterval(this.clockTimer);
-      this.clockTimer = -1;
-    }
+    this.stopHistoryClock();
     if (this.handDebounceTimer >= 0) {
       clearTimeout(this.handDebounceTimer);
       this.handDebounceTimer = -1;
@@ -1681,8 +1675,7 @@ struct Index {
     } else if (kind === 3) {
       this.openCurrentExternal();
     } else if (kind === 4) {
-      this.sheet = OV_HISTORY;
-      this.applySystemBars();
+      this.openHistory();
     } else if (kind === 5) {
       this.sheet = OV_SETTINGS;
       this.applySystemBars();
@@ -1699,6 +1692,21 @@ struct Index {
   // 覆盖层开关
   // =========================================================================
 
+  private startHistoryClock(): void {
+    this.stopHistoryClock();
+    this.nowMs = Date.now();
+    this.historyTimer = setInterval(() => {
+      this.nowMs = Date.now();
+    }, 60000);
+  }
+
+  private stopHistoryClock(): void {
+    if (this.historyTimer >= 0) {
+      clearInterval(this.historyTimer);
+      this.historyTimer = -1;
+    }
+  }
+
   private closeOverlay(): void {
     if (this.sheet === OV_OMNIBOX) {
       // 先让输入框失焦，软键盘会跟着收起
@@ -1708,6 +1716,7 @@ struct Index {
         // ignore
       }
     }
+    this.stopHistoryClock();
     this.sheet = OV_NONE;
     this.applySystemBars();
   }
@@ -1730,6 +1739,7 @@ struct Index {
   }
 
   private openHistory(): void {
+    this.startHistoryClock();
     this.sheet = OV_HISTORY;
     this.applySystemBars();
   }
