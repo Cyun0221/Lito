@@ -39,6 +39,9 @@ jobs:
       - name: Check repository files
         run: npm run check:repo
 
+      - name: Check tool scripts
+        run: npm run check:scripts
+
   pr-title:
     name: PR title
     if: github.event_name == 'pull_request'

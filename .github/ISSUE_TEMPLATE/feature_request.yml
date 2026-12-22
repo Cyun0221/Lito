@@ -1,0 +1,47 @@
+name: 功能建议 / 任务
+description: 提出新功能、体验优化或重构任务
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢建议！提交前请先搜索是否已有相同或相近的 Issue。
+        标题建议以优先级前缀开头，例如 `[P2] xxx`。
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景 / 现状
+      description: 现在是什么行为，为什么不合理
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标
+      description: 希望达到什么效果
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案（可选）
+      description: 实现思路、涉及文件、可能的取舍
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      placeholder: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息（可选）
+      description: 涉及 UI 时可附 mockup、参考截图或预览参数
+    validations:
+      required: false
