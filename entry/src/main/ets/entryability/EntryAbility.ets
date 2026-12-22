@@ -1,6 +1,7 @@
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
 /**
  * Lito · 入口 Ability
@@ -21,13 +22,18 @@ export default class EntryAbility extends UIAbility {
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
     try {
-      windowStage.loadContent('pages/Index');
+      windowStage.loadContent('pages/Index').catch((err: BusinessError) => {
+        hilog.error(0x0000, 'Lito', 'loadContent rejected: %{public}s', err.message);
+      });
     } catch (e) {
-      // 页面加载失败时保留空白窗口
+      const err = e as BusinessError;
+      hilog.error(0x0000, 'Lito', 'loadContent threw: %{public}s', err.message);
     }
     try {
       this.win = windowStage.getMainWindowSync();
     } catch (e) {
+      const err = e as BusinessError;
+      hilog.error(0x0000, 'Lito', 'getMainWindowSync failed: %{public}s', err.message);
       this.win = null;
     }
     this.applyBars();
