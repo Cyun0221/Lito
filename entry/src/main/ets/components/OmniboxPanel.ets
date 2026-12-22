@@ -1,11 +1,12 @@
-import { ENGINE_NAMES, Tokens, forDark } from '../model/Tokens';
+import { ENGINE_NAMES, Tokens } from '../model/Tokens';
 import {
   HistoryItem,
   buildSearchUrl,
-  fallbackTint,
-  firstLetter,
   formatHistoryTime,
-  getDomain,
+  historyItemColor,
+  historyItemDomain,
+  historyItemLetter,
+  historyItemTitle,
   looksLikeUrl,
   normalizeUrl,
   prettyUrl,
@@ -104,31 +105,6 @@ export struct OmniboxPanel {
     if (u.length > 0) {
       this.onSubmit(u);
     }
-  }
-
-  private itemLetter(item: HistoryItem): string {
-    return firstLetter(item.title, getDomain(item.url));
-  }
-
-  private itemColor(item: HistoryItem): string {
-    const d = getDomain(item.url);
-    if (item.tintDeep.length > 0) {
-      return forDark(item.tintDeep, this.tokens.dark);
-    }
-    return forDark(fallbackTint(d).deep, this.tokens.dark);
-  }
-
-  private itemTitle(item: HistoryItem): string {
-    if (item.title.length > 0) {
-      return item.title;
-    }
-    const d = getDomain(item.url);
-    return d.length > 0 ? d : item.url;
-  }
-
-  private itemDomain(item: HistoryItem): string {
-    const d = getDomain(item.url);
-    return d.length > 0 ? d : item.url;
   }
 
   private engineLabel(): string {
@@ -292,10 +268,10 @@ export struct OmniboxPanel {
             ForEach(this.matchedItems, (item: HistoryItem) => {
               Row({ space: 12 }) {
                 Stack() {
-                  Text(this.itemLetter(item))
+                  Text(historyItemLetter(item))
                     .fontSize(14)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(this.itemColor(item))
+                    .fontColor(historyItemColor(item, this.tokens.dark))
                 }
                 .width(36)
                 .height(36)
@@ -304,13 +280,13 @@ export struct OmniboxPanel {
                 .border({ width: 1, color: this.tokens.glassBorderSoft })
 
                 Column({ space: 2 }) {
-                  Text(this.itemTitle(item))
+                  Text(historyItemTitle(item))
                     .fontSize(14)
                     .fontWeight(FontWeight.Medium)
                     .fontColor(this.tokens.ink)
                     .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  Text(this.itemDomain(item))
+                  Text(historyItemDomain(item))
                     .fontSize(12)
                     .fontColor(this.tokens.ink3)
                     .maxLines(1)

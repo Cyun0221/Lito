@@ -8,6 +8,7 @@ import {
   DEFAULT_ENGINE_IDX,
   DEFAULT_THEME_MODE,
   DEFAULT_WALLPAPER_IDX,
+  HistoryItem,
   MAX_HISTORY,
   MAX_QUICK_LINKS,
   MAX_TABS,
@@ -24,6 +25,10 @@ import {
   getDomain,
   getScheme,
   greetingFor,
+  historyItemColor,
+  historyItemDomain,
+  historyItemLetter,
+  historyItemTitle,
   isWebUrl,
   looksLikeUrl,
   luminance,
@@ -317,6 +322,37 @@ describe('persisted quick links and history parsing', () => {
 
   it('returns null when all non-empty history entries are invalid', () => {
     expect(parseHistory(JSON.stringify([{ url: '' }, { time: 1 }]))).toBeNull();
+  });
+});
+
+describe('shared history display helpers', () => {
+  const makeItem = (title: string, url: string, tintDeep: string = ''): HistoryItem => {
+    const item = new HistoryItem();
+    item.title = title;
+    item.url = url;
+    item.tintDeep = tintDeep;
+    return item;
+  };
+
+  it('derives letter, title and domain with domain fallbacks', () => {
+    const untitled = makeItem('', 'https://www.example.com/path');
+    expect(historyItemLetter(untitled)).toBe('E');
+    expect(historyItemTitle(untitled)).toBe('example.com');
+    expect(historyItemDomain(untitled)).toBe('example.com');
+
+    const titled = makeItem('知乎', 'https://www.zhihu.com/question/1');
+    expect(historyItemLetter(titled)).toBe('知');
+    expect(historyItemTitle(titled)).toBe('知乎');
+    expect(historyItemDomain(titled)).toBe('zhihu.com');
+  });
+
+  it('uses stored tint or falls back to domain tint for light and dark', () => {
+    const stored = makeItem('GitHub', 'https://github.com', '#24292F');
+    expect(historyItemColor(stored, false)).toBe('#24292F');
+    expect(historyItemColor(stored, true)).not.toBe('#24292F');
+
+    const fallback = makeItem('Example', 'https://example.com');
+    expect(historyItemColor(fallback, false)).toBe(fallbackTint('example.com').deep);
   });
 });
 
