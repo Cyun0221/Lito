@@ -75,6 +75,10 @@ const OV_SETTINGS: string = 'settings';
 const OV_MORE: string = 'more';
 const OV_QUICK: string = 'quick';
 const OV_MANAGE: string = 'manage';
+const OV_ABOUT: string = 'about';
+
+/** 与 AppScope/app.json5 的 versionName 保持一致 */
+const APP_VERSION: string = '1.0.0';
 
 /** 标签扇触发侧设置：跟随握持手 / 左侧 / 右侧 */
 const FAN_SIDE_FOLLOW: number = 0;
@@ -1688,6 +1692,19 @@ struct Index {
     this.toast('已添加到常去');
   }
 
+  private copyPlainText(text: string, successMsg: string): void {
+    try {
+      const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text);
+      pasteboard.getSystemPasteboard().setData(data).then(() => {
+        this.toast(successMsg);
+      }).catch((_e: BusinessError) => {
+        this.toast('复制失败');
+      });
+    } catch (e) {
+      this.toast('复制失败');
+    }
+  }
+
   private copyUrl(): void {
     const tab = this.activeTab();
     if (!tab || tab.url.length === 0) {
@@ -1884,6 +1901,11 @@ struct Index {
 
   private openQuick(): void {
     this.sheet = OV_QUICK;
+    this.applySystemBars();
+  }
+
+  private openAbout(): void {
+    this.sheet = OV_ABOUT;
     this.applySystemBars();
   }
 
@@ -2739,6 +2761,22 @@ struct Index {
 
           // 底部
           Row() {
+            Text('关于与开源许可')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.tokens.accentText)
+          }
+          .height(42)
+          .padding({ left: 16, right: 16 })
+          .borderRadius(21)
+          .backgroundColor(this.tokens.glassSoft)
+          .border({ width: 1, color: this.tokens.glassBorderSoft })
+          .margin({ top: 14 })
+          .onClick(() => {
+            this.openAbout();
+          })
+
+          Row() {
             Text('清除浏览数据')
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
@@ -2749,7 +2787,7 @@ struct Index {
           .borderRadius(21)
           .backgroundColor(this.tokens.glassSoft)
           .border({ width: 1, color: this.tokens.glassBorderSoft })
-          .margin({ top: 14 })
+          .margin({ top: 10 })
           .onClick(() => {
             this.confirmClearBrowsingData();
           })
@@ -2770,7 +2808,7 @@ struct Index {
             this.resetAppearance();
           })
 
-          Text('Lito 1.0.0  基于 HarmonyOS ArkWeb')
+          Text('Lito ' + APP_VERSION + '  基于 HarmonyOS ArkWeb')
             .fontSize(12)
             .fontColor(this.tokens.ink3)
             .width('100%')
@@ -2790,6 +2828,117 @@ struct Index {
     .width('100%')
     .height('86%')
     .padding({ left: 16, right: 16, bottom: this.insetBottom + 8 })
+    .borderRadius({ topLeft: 32, topRight: 32 })
+    .backgroundEffect({
+      radius: this.tokens.blur + 10,
+      saturation: this.tokens.saturation,
+      brightness: this.tokens.brightness,
+      color: this.tokens.glassStrong
+    })
+    .border({ width: 1, color: this.tokens.glassBorder })
+    .shadow({ radius: 40, color: this.tokens.shadow, offsetX: 0, offsetY: -4 })
+  }
+
+  @Builder
+  aboutSheet() {
+    Column() {
+      this.sheetHandle()
+
+      Row() {
+        Column({ space: 3 }) {
+          Text('关于 Lito')
+            .fontSize(22)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.tokens.ink)
+          Text('Lito ' + APP_VERSION + ' · 基于 HarmonyOS ArkWeb')
+            .fontSize(13)
+            .fontColor(this.tokens.ink2)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+
+        Row() {
+          Text('完成')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.tokens.accentText)
+        }
+        .height(36)
+        .padding({ left: 16, right: 16 })
+        .borderRadius(18)
+        .backgroundColor(this.tokens.accentSoft)
+        .border({ width: 1, color: this.tokens.accentLine })
+        .onClick(() => {
+          this.closeOverlay();
+        })
+      }
+      .width('100%')
+      .padding({ left: 8, right: 4, bottom: 12 })
+
+      Column({ space: 12 }) {
+        Text('一块会呼吸的玻璃，和藏起来的手势。')
+          .fontSize(14)
+          .fontColor(this.tokens.ink)
+          .width('100%')
+        Text('MIT License · Copyright (c) 2026 Cyun (Cyun0221)')
+          .fontSize(13)
+          .fontColor(this.tokens.ink2)
+          .width('100%')
+        Text('第三方字体：Playfair Display、Noto Sans SC（SIL Open Font License 1.1），仅用于导出字标 PNG。')
+          .fontSize(13)
+          .fontColor(this.tokens.ink2)
+          .lineHeight(19)
+          .width('100%')
+        Text('隐私：无账号、无统计 SDK、无广告、无上传；浏览历史、常去快捷方式与外观设置仅保存在本机。')
+          .fontSize(13)
+          .fontColor(this.tokens.ink2)
+          .lineHeight(19)
+          .width('100%')
+      }
+      .width('100%')
+      .padding({ left: 14, right: 14, top: 12, bottom: 12 })
+      .borderRadius(20)
+      .backgroundColor(this.tokens.glassSoft)
+      .border({ width: 1, color: this.tokens.glassBorderSoft })
+
+      Row({ space: 10 }) {
+        Row() {
+          Text('复制隐私政策链接')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.tokens.accentText)
+        }
+        .layoutWeight(1)
+        .height(40)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(20)
+        .backgroundColor(this.tokens.glassSoft)
+        .border({ width: 1, color: this.tokens.glassBorderSoft })
+        .onClick(() => {
+          this.copyPlainText('https://github.com/Cyun0221/Lito/blob/main/PRIVACY.md', '隐私政策链接已复制');
+        })
+
+        Row() {
+          Text('打开项目仓库')
+            .fontSize(13)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.tokens.accentText)
+        }
+        .layoutWeight(1)
+        .height(40)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(20)
+        .backgroundColor(this.tokens.glassSoft)
+        .border({ width: 1, color: this.tokens.glassBorderSoft })
+        .onClick(() => {
+          this.openExternal('https://github.com/Cyun0221/Lito');
+        })
+      }
+      .width('100%')
+      .margin({ top: 14 })
+    }
+    .width('100%')
+    .padding({ left: 16, right: 16, bottom: this.insetBottom + 14 })
     .borderRadius({ topLeft: 32, topRight: 32 })
     .backgroundEffect({
       radius: this.tokens.blur + 10,
@@ -3238,6 +3387,30 @@ struct Index {
 
         Stack({ alignContent: Alignment.Bottom }) {
           this.moreSheet()
+        }
+        .width('100%')
+        .height('100%')
+        .hitTestBehavior(HitTestMode.Transparent)
+        .transition(
+          TransitionEffect.move(TransitionEdge.BOTTOM)
+            .combine(TransitionEffect.OPACITY)
+            .animation({ duration: 340, curve: Curve.Friction })
+        )
+      }
+
+      // 6. 覆盖层 ——— 关于与开源许可
+      if (this.sheet === OV_ABOUT) {
+        Column()
+          .width('100%')
+          .height('100%')
+          .backgroundColor(this.tokens.scrim)
+          .onClick(() => {
+            this.closeOverlay();
+          })
+          .transition(TransitionEffect.OPACITY.animation({ duration: 220, curve: Curve.EaseOut }))
+
+        Stack({ alignContent: Alignment.Bottom }) {
+          this.aboutSheet()
         }
         .width('100%')
         .height('100%')
