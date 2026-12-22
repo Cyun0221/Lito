@@ -1737,6 +1737,60 @@ struct Index {
     });
   }
 
+  private confirmClearBrowsingData(): void {
+    AlertDialog.show({
+      title: '清除浏览数据',
+      message: '将清除所有 Cookie、网页缓存、网站存储数据和浏览历史，且无法恢复。外观与常去快捷方式会保留。',
+      autoCancel: true,
+      primaryButton: {
+        value: '取消',
+        action: () => {
+        }
+      },
+      secondaryButton: {
+        value: '清除',
+        fontColor: this.tokens.danger,
+        action: () => {
+          this.clearBrowsingData();
+        }
+      }
+    });
+  }
+
+  private clearBrowsingData(): void {
+    let failed = false;
+    try {
+      webview.WebCookieManager.clearAllCookiesSync();
+    } catch (e) {
+      failed = true;
+    }
+    try {
+      webview.WebStorage.deleteAllData();
+    } catch (e) {
+      failed = true;
+    }
+    try {
+      webview.WebviewController.removeAllCache(true);
+    } catch (e) {
+      failed = true;
+    }
+    this.controllers.forEach((controller: webview.WebviewController) => {
+      try {
+        controller.clearHistory();
+      } catch (e) {
+        // 尚未挂载到 Web 组件的 controller 会抛错，忽略即可
+      }
+    });
+    this.history = [];
+    this.saveHistory();
+    this.flushNow();
+    if (failed) {
+      this.toast('部分浏览数据清除失败，请重试');
+    } else {
+      this.toast('浏览数据已清除');
+    }
+  }
+
   private menuAction(kind: number): void {
     if (kind === 0) {
       this.closeOverlay();
@@ -2685,6 +2739,22 @@ struct Index {
 
           // 底部
           Row() {
+            Text('清除浏览数据')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.tokens.danger)
+          }
+          .height(42)
+          .padding({ left: 16, right: 16 })
+          .borderRadius(21)
+          .backgroundColor(this.tokens.glassSoft)
+          .border({ width: 1, color: this.tokens.glassBorderSoft })
+          .margin({ top: 14 })
+          .onClick(() => {
+            this.confirmClearBrowsingData();
+          })
+
+          Row() {
             Text('恢复默认外观')
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
@@ -2695,7 +2765,7 @@ struct Index {
           .borderRadius(21)
           .backgroundColor(this.tokens.glassSoft)
           .border({ width: 1, color: this.tokens.glassBorderSoft })
-          .margin({ top: 14 })
+          .margin({ top: 10 })
           .onClick(() => {
             this.resetAppearance();
           })
