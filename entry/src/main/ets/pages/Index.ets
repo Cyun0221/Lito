@@ -62,6 +62,9 @@ import { TabsOverlay } from '../components/TabsOverlay';
 import { TabFan } from '../components/TabFan';
 import { GlassIcon } from '../components/Icons';
 
+/** 允许交给系统打开的外部 scheme 白名单 */
+const EXTERNAL_SCHEMES: string[] = ['tel', 'mailto', 'sms'];
+
 const OV_NONE: string = 'none';
 const OV_OMNIBOX: string = 'omnibox';
 const OV_TABS: string = 'tabs';
@@ -1467,7 +1470,11 @@ struct Index {
     if (scheme.length === 0 || isWebUrl(url)) {
       return false;
     }
-    // tel: / mailto: / 各类 App 的深链交给系统处理
+    if (EXTERNAL_SCHEMES.indexOf(scheme) < 0) {
+      this.toast('暂不支持打开此链接');
+      return true;
+    }
+    // tel: / mailto: / sms: 交给系统能力处理
     this.openExternal(url);
     return true;
   }
