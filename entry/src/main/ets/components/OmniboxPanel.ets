@@ -215,13 +215,19 @@ export struct OmniboxPanel {
 
         if (this.text.length > 0) {
           Row() {
-            GlassIcon({ name: 'close', iconSize: 12, color: this.tokens.ink2, weight: 2.2 })
+            Row() {
+              GlassIcon({ name: 'close', iconSize: 12, color: this.tokens.ink2, weight: 2.2 })
+            }
+            .width(28)
+            .height(28)
+            .borderRadius(14)
+            .backgroundColor(this.tokens.glassSoft)
+            .justifyContent(FlexAlign.Center)
           }
-          .width(28)
-          .height(28)
-          .borderRadius(14)
-          .backgroundColor(this.tokens.glassSoft)
+          .width(44)
+          .height(44)
           .justifyContent(FlexAlign.Center)
+          .accessibilityText('清空输入')
           .onClick(() => {
             this.text = '';
             this.refreshMatches();
