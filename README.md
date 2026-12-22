@@ -10,9 +10,9 @@ Lito 是一个用 **ArkUI + ArkWeb** 从零手写的 **HarmonyOS 7（纯血鸿�
 >
 > 目标系统：HarmonyOS 7 / API 21 起 · 构建环境：DevEco Studio 6.0.1 · 第一版公开快照 v1.0.0
 
-### 👉 [在线试用可交互预览](http://lito.101.133.129.95.sslip.io/)
+### 👉 [访问 Lito 官网](https://cyun0221.github.io/lito/) · [在线试用可交互预览](https://cyun0221.github.io/lito/preview/)
 
-不用装手机，浏览器直接打开：**http://lito.101.133.129.95.sslip.io/**
+不用装手机，浏览器直接打开：**https://cyun0221.github.io/lito/preview/**
 
 ---
 
@@ -124,15 +124,15 @@ Lito 用这条原则约束每一个界面元素、手势、权限与依赖：
 
 ## 在线预览（不用装手机）
 
-**直接打开：http://lito.101.133.129.95.sslip.io/**（静态页面，不联网后端）
+官网：<https://cyun0221.github.io/lito/> · 在线预览：<https://cyun0221.github.io/lito/preview/> · 隐私政策：<https://cyun0221.github.io/lito/privacy/>（静态页面，不联网后端）
 
 - **首页空白处**：下滑 = 搜索；上滑 = 常去快捷方式；长按 = 更多；双击 = 标签页总览；左右拖动 = 切换标签页
 - **网页模式**：在屏幕边缘、底栏上方按住约 0.8 秒呼出隐藏式标签扇（默认右侧；加 `?hand=left` 体验左手侧）
 - 直接看几个状态：
-  - 常去面板：<http://lito.101.133.129.95.sslip.io/?screen=quick>
-  - 更多面板：<http://lito.101.133.129.95.sslip.io/?screen=more>
-  - 空输入搜索：<http://lito.101.133.129.95.sslip.io/?screen=omnibox>
-  - 标签扇展开：<http://lito.101.133.129.95.sslip.io/?screen=page&fan=open&fanhint=0&fanhot=%E5%BE%AE%E5%8D%9A>
+  - 常去面板：<https://cyun0221.github.io/lito/preview/?screen=quick>
+  - 更多面板：<https://cyun0221.github.io/lito/preview/?screen=more>
+  - 空输入搜索：<https://cyun0221.github.io/lito/preview/?screen=omnibox>
+  - 标签扇展开：<https://cyun0221.github.io/lito/preview/?screen=page&fan=open&fanhint=0&fanhot=%E5%BE%AE%E5%8D%9A>
 - 也可以离线打开仓库里的 **`preview/index.html`**（单文件 + 两张字标 PNG，纯静态；电脑上会以手机画幅居中显示）
 
 预览地址支持参数，例如：
@@ -231,7 +231,7 @@ GitHub Actions 会在 PR 和 push 到 `main` 时自动运行纯函数单测、�
 
 ## 权限与隐私
 
-完整隐私政策见 [PRIVACY.md](PRIVACY.md)。
+完整隐私政策见 [PRIVACY.md](PRIVACY.md)（在线版：<https://cyun0221.github.io/lito/privacy/>）。
 
 - **`ohos.permission.INTERNET`**：加载网页
 - **`ohos.permission.DETECT_GESTURE`**（「动作识别」，`user_grant`）：

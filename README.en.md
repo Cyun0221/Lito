@@ -10,9 +10,9 @@ Lito is a **HarmonyOS 7** mobile browser shell written from scratch with **ArkUI
 >
 > Target: HarmonyOS 7 / API 21+ · Build environment: DevEco Studio 6.0.1 · First public snapshot v1.0.0
 
-### 👉 [Try the interactive preview online](http://lito.101.133.129.95.sslip.io/)
+### 👉 [Visit the Lito website](https://cyun0221.github.io/lito/) · [Try the interactive preview online](https://cyun0221.github.io/lito/preview/)
 
-No phone required — open **http://lito.101.133.129.95.sslip.io/** in a browser.
+No phone required — open **https://cyun0221.github.io/lito/preview/** in a browser.
 
 ---
 
@@ -124,15 +124,15 @@ The screenshots below come from the repository's interactive preview `preview/in
 
 ## Online Preview (No Phone Required)
 
-**Open directly: http://lito.101.133.129.95.sslip.io/** (static page, no backend)
+Website: <https://cyun0221.github.io/lito/> · Online preview: <https://cyun0221.github.io/lito/preview/> · Privacy policy: <https://cyun0221.github.io/lito/privacy/> (static pages, no backend)
 
 - **Home empty space**: swipe down = search; swipe up = quick links; long-press = More; double-tap = tab overview; drag left / right = switch tabs
 - **Page mode**: hold near the screen edge above the dock for ~0.8s to open the hidden tab fan (right side by default; add `?hand=left` for the left side)
 - Jump to specific states:
-  - Quick Links sheet: <http://lito.101.133.129.95.sslip.io/?screen=quick>
-  - More sheet: <http://lito.101.133.129.95.sslip.io/?screen=more>
-  - Empty search: <http://lito.101.133.129.95.sslip.io/?screen=omnibox>
-  - Tab fan open: <http://lito.101.133.129.95.sslip.io/?screen=page&fan=open&fanhint=0&fanhot=%E5%BE%AE%E5%8D%9A>
+  - Quick Links sheet: <https://cyun0221.github.io/lito/preview/?screen=quick>
+  - More sheet: <https://cyun0221.github.io/lito/preview/?screen=more>
+  - Empty search: <https://cyun0221.github.io/lito/preview/?screen=omnibox>
+  - Tab fan open: <https://cyun0221.github.io/lito/preview/?screen=page&fan=open&fanhint=0&fanhot=%E5%BE%AE%E5%8D%9A>
 - Or open **`preview/index.html`** in this repository offline (single file + two wordmark PNGs, fully static; centered in phone proportions on desktop)
 
 Preview URLs accept parameters, for example:
@@ -231,7 +231,7 @@ GitHub Actions automatically runs pure-function unit tests, repository config / 
 
 ## Permissions & Privacy
 
-See [PRIVACY.md](PRIVACY.md) (in Chinese) for the full privacy policy.
+See [PRIVACY.md](PRIVACY.md) (in Chinese) for the full privacy policy; an online version is available at <https://cyun0221.github.io/lito/privacy/>.
 
 - **`ohos.permission.INTERNET`**: load web pages
 - **`ohos.permission.DETECT_GESTURE`** ("Gesture detection", `user_grant`):

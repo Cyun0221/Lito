@@ -73,7 +73,7 @@ AppGallery Connect 提交使用 DevEco 构建的 `.app` 包：
 
 以 AGC 当前要求为准，通常需要关注：
 
-- 隐私政策链接（可使用仓库根目录 `PRIVACY.md` 的托管页面）与数据收集声明
+- 隐私政策链接（在线版：<https://cyun0221.github.io/lito/privacy/>，与仓库根目录 `PRIVACY.md` 保持同步）与数据收集声明
 - App 备案、软著/电子版权等合规材料
 - 权限使用说明（尤其 `DETECT_GESTURE` 动作识别；README 与隐私政策已有说明）
 - 明文 HTTP、搜索源（Google/DuckDuckGo 等）与浏览器类目审核要求
