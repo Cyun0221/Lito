@@ -1322,6 +1322,30 @@ struct Index {
     }
   }
 
+  private handleSslError(tabId: number, event: OnSslErrorEventReceiveEvent): void {
+    try {
+      // 证书校验失败时停止加载，不提供绕过入口
+      event.handler.handleCancel();
+    } catch (e) {
+      // ignore
+    }
+    const tab = this.findTab(tabId);
+    if (!tab) {
+      return;
+    }
+    tab.error = true;
+    tab.errorText = '网站的安全证书有问题，已停止访问';
+    tab.loading = false;
+    tab.progress = 0;
+    if (tab.title.length === 0) {
+      tab.title = tab.domain.length > 0 ? tab.domain : tab.url;
+    }
+    this.touchTabs();
+    if (this.activeId === tabId) {
+      this.syncChrome(tab);
+    }
+  }
+
   private handleHistoryAccessed(tabId: number, event: OnRefreshAccessedHistoryEvent): void {
     const tab = this.findTab(tabId);
     if (!tab) {
@@ -2716,6 +2740,9 @@ struct Index {
             })
             .onErrorReceive((event: OnErrorReceiveEvent) => {
               this.handleError(tab.id, event);
+            })
+            .onSslErrorEventReceive((event: OnSslErrorEventReceiveEvent) => {
+              this.handleSslError(tab.id, event);
             })
             .onDownloadStart((event: OnDownloadStartEvent) => {
               this.handleDownload(event);
