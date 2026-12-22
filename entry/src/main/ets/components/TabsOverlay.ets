@@ -154,15 +154,20 @@ export struct TabsOverlay {
 
       // 关闭按钮（与内容平级，避免点关闭时误切换）
       Row() {
-        GlassIcon({ name: 'close', iconSize: 12, color: this.tokens.ink2, weight: 2.2 })
+        Row() {
+          GlassIcon({ name: 'close', iconSize: 12, color: this.tokens.ink2, weight: 2.2 })
+        }
+        .width(32)
+        .height(32)
+        .borderRadius(16)
+        .backgroundColor(this.tokens.dark ? rgba('#FFFFFF', 0.10) : rgba('#FFFFFF', 0.58))
+        .border({ width: 1, color: this.tokens.glassBorderSoft })
+        .justifyContent(FlexAlign.Center)
       }
-      .width(32)
-      .height(32)
-      .borderRadius(16)
-      .backgroundColor(this.tokens.dark ? rgba('#FFFFFF', 0.10) : rgba('#FFFFFF', 0.58))
-      .border({ width: 1, color: this.tokens.glassBorderSoft })
+      .width(44)
+      .height(44)
       .justifyContent(FlexAlign.Center)
-      .margin({ top: 10, right: 10 })
+      .margin({ top: 4, right: 4 })
       .accessibilityText('关闭标签页：' + this.titleOf(tab))
       .onClick(() => {
         this.onCloseTab(tab.id);
