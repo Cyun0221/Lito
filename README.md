@@ -1,5 +1,7 @@
 # Lito · 玻璃极简的鸿蒙浏览器壳
 
+**简体中文** | [English](README.en.md)
+
 **一块会呼吸的玻璃，和藏起来的手势。**
 
 Lito 是一个用 **ArkUI + ArkWeb** 从零手写的 **HarmonyOS 7（纯血鸿蒙）** 手机浏览器壳：把地址栏、快捷入口、标签管理和设置都收进毛玻璃与手势里，让首页安静到只剩壁纸、一个纯英文字标和一条搜索框。
@@ -288,7 +290,7 @@ Lito/
 ├─ vitest.config.mjs                 Vitest .ets 加载与转换配置
 ├─ CONTRIBUTING.md / AGENTS.md / PRIVACY.md / SECURITY.md / CHANGELOG.md
 ├─ docs/RELEASE.md                   签名、AppGallery 与 GitHub Releases 指南
-└─ README.md
+└─ README.md / README.en.md          中文 / 英文文档
 ```
 
 ---
