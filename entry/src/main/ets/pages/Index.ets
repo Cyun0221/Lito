@@ -59,6 +59,7 @@ import {
   sliceChars,
   tintFromRgb
 } from '../model/Models';
+import { logError, logWarn } from '../model/Logger';
 import { WallpaperBackdrop } from '../components/Backdrop';
 import { HomeView } from '../components/HomeView';
 import { BrowserDock } from '../components/Dock';
@@ -303,7 +304,7 @@ struct Index {
         return v;
       }
     } catch (e) {
-      // 单个 key 读取失败时只回退这一项
+      logError('read preference failed: ' + key, e as BusinessError);
     }
     return fallback;
   }
@@ -319,7 +320,7 @@ struct Index {
         return v;
       }
     } catch (e) {
-      // ignore
+      logError('read preference failed: ' + key, e as BusinessError);
     }
     return fallback;
   }
@@ -335,7 +336,7 @@ struct Index {
         return v;
       }
     } catch (e) {
-      // ignore
+      logError('read preference failed: ' + key, e as BusinessError);
     }
     return fallback;
   }
@@ -345,6 +346,7 @@ struct Index {
       const ctx = getContext(this) as common.UIAbilityContext;
       this.pref = preferences.getPreferencesSync(ctx, { name: PREF_NAME });
     } catch (e) {
+      logError('open preferences failed', e as BusinessError);
       this.pref = null;
       return;
     }
@@ -372,7 +374,7 @@ struct Index {
           this.quickLinks = parsed;
         }
       } catch (e) {
-        // 数据损坏时保留默认值
+        logError('parse quickLinks failed', e as BusinessError);
       }
     }
     const hs = this.prefString('history', '');
@@ -383,7 +385,7 @@ struct Index {
           this.history = parsedH;
         }
       } catch (e) {
-        // 数据损坏时保留默认值
+        logError('parse history failed', e as BusinessError);
       }
     }
 
@@ -446,9 +448,10 @@ struct Index {
         this.historyDirty = false;
       }
       p.flush().catch((_e: BusinessError) => {
+        logError('flush preferences failed', _e);
       });
     } catch (e) {
-      // 忽略存储失败
+      logError('flush preferences failed', e as BusinessError);
     }
   }
 
@@ -461,7 +464,7 @@ struct Index {
       p.putSync(key, value);
       this.scheduleFlush();
     } catch (e) {
-      // 忽略存储失败
+      logError('save preference failed: ' + key, e as BusinessError);
     }
   }
 
@@ -469,7 +472,7 @@ struct Index {
     try {
       this.savePref('quickLinks', JSON.stringify(this.quickLinks));
     } catch (e) {
-      // ignore
+      logError('save quickLinks failed', e as BusinessError);
     }
   }
 
@@ -634,6 +637,7 @@ struct Index {
       const status = manager.checkAccessTokenSync(info.appInfo.accessTokenId, 'ohos.permission.DETECT_GESTURE');
       return status === abilityAccessCtrl.GrantStatus.PERMISSION_GRANTED;
     } catch (e) {
+      logError('check gesture permission failed', e as BusinessError);
       return false;
     }
   }
@@ -679,11 +683,13 @@ struct Index {
           this.handSideRight = true;
         }
       }).catch((_e: BusinessError) => {
+        logError('request gesture permission failed', _e);
         this.permRequesting = false;
         this.permDenied = true;
         this.handSideRight = true;
       });
     } catch (e) {
+      logError('request gesture permission threw', e as BusinessError);
       this.permRequesting = false;
       this.permDenied = true;
       this.handSideRight = true;
@@ -699,6 +705,7 @@ struct Index {
       this.handSubscribed = true;
     } catch (e) {
       // 801 设备不支持 / 201 权限被拒：停在右侧，不反复重试
+      logWarn('motion holdingHandChanged subscribe failed');
       this.handSubscribed = false;
       this.permDenied = true;
       this.handSideRight = true;
@@ -712,7 +719,7 @@ struct Index {
     try {
       motion.off('holdingHandChanged', this.handCallback);
     } catch (e) {
-      // ignore
+      logError('motion unsubscribe failed', e as BusinessError);
     }
     this.handSubscribed = false;
   }
@@ -804,13 +811,15 @@ struct Index {
         try {
           win.on('avoidAreaChange', this.avoidAreaCallback);
         } catch (e) {
-          // 监听失败时仍保留一次初始读取到的安全区
+          logError('avoidAreaChange listen failed', e as BusinessError);
         }
       }).catch((_e: BusinessError) => {
+        logError('getLastWindow for insets failed', _e);
         this.insetTop = 38;
         this.insetBottom = 16;
       });
     } catch (e) {
+      logError('initInsets failed', e as BusinessError);
       this.insetTop = 38;
       this.insetBottom = 16;
     }
@@ -827,6 +836,7 @@ struct Index {
       this.insetTop = top > 0 ? top : 38;
       this.insetBottom = bottom > 0 ? bottom : 16;
     } catch (e) {
+      logError('applyAvoidAreas failed', e as BusinessError);
       this.insetTop = 38;
       this.insetBottom = 16;
     }
@@ -849,9 +859,10 @@ struct Index {
         this.mainWin = target;
         this.applySystemBarProps(target, this.isDarkNow());
       }).catch((_e: BusinessError) => {
+        logError('getLastWindow for system bars failed', _e);
       });
     } catch (e) {
-      // ignore
+      logError('applySystemBars failed', e as BusinessError);
     }
   }
 
@@ -864,11 +875,12 @@ struct Index {
         navigationBarColor: '#00000000',
         navigationBarContentColor: color
       }).catch((_e: BusinessError) => {
+        logError('setWindowSystemBarProperties failed', _e);
       });
       this.barDark = dark;
       this.barsApplied = true;
     } catch (e) {
-      // ignore
+      logError('applySystemBarProps failed', e as BusinessError);
     }
   }
 
@@ -1145,6 +1157,8 @@ struct Index {
     try {
       this.getController(tab.id).loadUrl(target);
     } catch (e) {
+      logWarn('loadUrl before Web attach; scheduling retry');
+      logError('navigate loadUrl failed', e as BusinessError);
       // 控制器刚创建、Web 还没挂载时，稍后重试
       this.scheduleLoadRetry(tab.id, target);
     }
@@ -1161,7 +1175,7 @@ struct Index {
     try {
       this.getController(tab.id).backward();
     } catch (e) {
-      // ignore
+      logError('goBack failed', e as BusinessError);
     }
   }
 
@@ -1173,7 +1187,7 @@ struct Index {
     try {
       this.getController(tab.id).forward();
     } catch (e) {
-      // ignore
+      logError('goForward failed', e as BusinessError);
     }
   }
 
@@ -1194,6 +1208,7 @@ struct Index {
     try {
       this.getController(tab.id).refresh();
     } catch (e) {
+      logError('reloadActive refresh failed', e as BusinessError);
       this.scheduleLoadRetry(tab.id, tab.url);
     }
   }
@@ -1251,7 +1266,7 @@ struct Index {
     try {
       this.getController(tabId).setScrollable(true);
     } catch (e) {
-      // 控制器刚挂载失败时忽略，默认本来就是可滚动
+      logWarn('setScrollable failed after attach');
     }
   }
 
@@ -1384,6 +1399,7 @@ struct Index {
             tint = tintFromRgb(main.red, main.green, main.blue);
           }
         } catch (e) {
+          logWarn('favicon color picker failed');
           tint = new TintDef('', '');
         }
         if (tint.pastel.length === 0) {
@@ -1400,9 +1416,10 @@ struct Index {
         }
         this.touchTabs();
       }).catch((_e: BusinessError) => {
+        logError('favicon color picker failed', _e);
       });
     } catch (e) {
-      // 取色失败就继续用备用色
+      logError('favicon color picker threw', e as BusinessError);
     }
   }
 
@@ -1443,7 +1460,7 @@ struct Index {
       // 证书校验失败时停止加载，不提供绕过入口
       event.handler.handleCancel();
     } catch (e) {
-      // ignore
+      logError('ssl handleCancel failed', e as BusinessError);
     }
     const tab = this.findTab(tabId);
     if (!tab) {
@@ -1536,7 +1553,7 @@ struct Index {
         event.request.deny();
       }
     } catch (e) {
-      // ignore
+      logError('deny permission request failed', e as BusinessError);
     }
     this.toast('当前版本不支持网页摄像头 / 麦克风等权限请求');
   }
@@ -1547,7 +1564,7 @@ struct Index {
         event.geolocation.invoke(event.origin, false, false);
       }
     } catch (e) {
-      // ignore
+      logError('deny geolocation request failed', e as BusinessError);
     }
     this.toast('当前版本不支持网页定位请求');
   }
@@ -1601,6 +1618,7 @@ struct Index {
       const result = await picker.select(options);
       event.result.handleFileList(result.photoUris);
     } catch (e) {
+      logError('chooseFiles failed', e as BusinessError);
       event.result.handleFileList([]);
     }
   }
@@ -1609,9 +1627,11 @@ struct Index {
     try {
       const ctx = getContext(this) as common.UIAbilityContext;
       ctx.startAbility({ action: 'ohos.want.action.viewData', uri: url }).catch((_e: BusinessError) => {
+        logError('openExternal startAbility failed', _e);
         this.toast('没有找到可以打开该链接的应用');
       });
     } catch (e) {
+      logError('openExternal failed', e as BusinessError);
       this.toast('无法打开这个链接');
     }
   }
@@ -1702,9 +1722,11 @@ struct Index {
       pasteboard.getSystemPasteboard().setData(data).then(() => {
         this.toast(successMsg);
       }).catch((_e: BusinessError) => {
+        logError('copy to clipboard failed', _e);
         this.toast('复制失败');
       });
     } catch (e) {
+      logError('copy to clipboard failed', e as BusinessError);
       this.toast('复制失败');
     }
   }
@@ -1719,9 +1741,11 @@ struct Index {
       pasteboard.getSystemPasteboard().setData(data).then(() => {
         this.toast('链接已复制');
       }).catch((_e: BusinessError) => {
+        logError('copy url failed', _e);
         this.toast('复制失败');
       });
     } catch (e) {
+      logError('copy url failed', e as BusinessError);
       this.toast('复制失败');
     }
   }

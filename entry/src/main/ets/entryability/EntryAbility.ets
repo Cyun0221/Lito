@@ -1,7 +1,7 @@
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { hilog } from '@kit.PerformanceAnalysisKit';
+import { logError } from '../model/Logger';
 
 /**
  * Lito · 入口 Ability
@@ -15,7 +15,7 @@ export default class EntryAbility extends UIAbility {
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     } catch (e) {
-      // 忽略：部分设备不支持
+      logError('setColorMode failed', e as BusinessError);
     }
     AppStorage.setOrCreate('systemDark', false);
   }
@@ -23,17 +23,15 @@ export default class EntryAbility extends UIAbility {
   onWindowStageCreate(windowStage: window.WindowStage): void {
     try {
       windowStage.loadContent('pages/Index').catch((err: BusinessError) => {
-        hilog.error(0x0000, 'Lito', 'loadContent rejected: %{public}s', err.message);
+        logError('loadContent rejected', err);
       });
     } catch (e) {
-      const err = e as BusinessError;
-      hilog.error(0x0000, 'Lito', 'loadContent threw: %{public}s', err.message);
+      logError('loadContent threw', e as BusinessError);
     }
     try {
       this.win = windowStage.getMainWindowSync();
     } catch (e) {
-      const err = e as BusinessError;
-      hilog.error(0x0000, 'Lito', 'getMainWindowSync failed: %{public}s', err.message);
+      logError('getMainWindowSync failed', e as BusinessError);
       this.win = null;
     }
     this.applyBars();
@@ -43,7 +41,7 @@ export default class EntryAbility extends UIAbility {
     try {
       AppStorage.setOrCreate('systemDark', config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
     } catch (e) {
-      // ignore
+      logError('onConfigurationUpdate failed', e as BusinessError);
     }
   }
 
@@ -62,11 +60,15 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate('systemDark', dark);
 
     // 全屏沉浸：内容延伸到状态栏与底部手势条后方；状态栏、导航条保持显示但背景透明
-    win.setWindowLayoutFullScreen(true).catch((_e: BusinessError) => {});
+    win.setWindowLayoutFullScreen(true).catch((_e: BusinessError) => {
+      logError('setWindowLayoutFullScreen failed', _e);
+    });
     try {
-      win.setWindowSystemBarEnable(['status', 'navigation']).catch((_e: BusinessError) => {});
+      win.setWindowSystemBarEnable(['status', 'navigation']).catch((_e: BusinessError) => {
+        logError('setWindowSystemBarEnable failed', _e);
+      });
     } catch (e) {
-      // ignore
+      logError('setWindowSystemBarEnable threw', e as BusinessError);
     }
   }
 }
