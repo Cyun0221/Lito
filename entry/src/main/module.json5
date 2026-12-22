@@ -5,8 +5,7 @@
     "description": "$string:module_desc",
     "mainElement": "EntryAbility",
     "deviceTypes": [
-      "phone",
-      "tablet"
+      "phone"
     ],
     "deliveryWithInstall": true,
     "installationFree": false,
@@ -42,6 +41,7 @@
         "label": "$string:EntryAbility_label",
         "startWindowIcon": "$media:start_icon",
         "startWindowBackground": "$color:start_window_background",
+        "orientation": "portrait",
         "exported": true,
         "skills": [
           {
