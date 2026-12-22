@@ -180,6 +180,21 @@ struct Index {
     (status: motion.HoldingHandStatus): void => {
       this.onHoldingHand(status);
     };
+  private avoidAreaWin: window.Window | null = null;
+  private pageAlive: boolean = true;
+  /** 窗口避让区变化回调：保持稳定引用，页面销毁时可正确 off */
+  private readonly avoidAreaCallback: (data: window.AvoidAreaOptions) => void =
+    (data: window.AvoidAreaOptions): void => {
+      const win = this.avoidAreaWin;
+      if (!win) {
+        return;
+      }
+      if (data.type === window.AvoidAreaType.TYPE_SYSTEM ||
+        data.type === window.AvoidAreaType.TYPE_CUTOUT ||
+        data.type === window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR) {
+        this.applyAvoidAreas(win);
+      }
+    };
 
   // =========================================================================
   // 生命周期
@@ -210,6 +225,15 @@ struct Index {
       this.handDebounceTimer = -1;
     }
     this.clearAllRetryTimers();
+    this.pageAlive = false;
+    if (this.avoidAreaWin) {
+      try {
+        this.avoidAreaWin.off('avoidAreaChange', this.avoidAreaCallback);
+      } catch (e) {
+        // ignore
+      }
+      this.avoidAreaWin = null;
+    }
     this.unsubscribeHand();
   }
 
@@ -704,25 +728,39 @@ struct Index {
   // =========================================================================
 
   private initInsets(): void {
+    this.pageAlive = true;
     try {
       window.getLastWindow(getContext(this) as common.UIAbilityContext).then((win: window.Window) => {
+        if (!this.pageAlive) {
+          return;
+        }
+        this.avoidAreaWin = win;
+        this.applyAvoidAreas(win);
         try {
-          const sys = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
-          const cut = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
-          const nav = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
-          const ui = this.getUIContext();
-          const top = Math.max(ui.px2vp(sys.topRect.height), ui.px2vp(cut.topRect.height));
-          const bottom = ui.px2vp(nav.bottomRect.height);
-          this.insetTop = top > 0 ? top : 38;
-          this.insetBottom = bottom > 0 ? bottom : 16;
+          win.on('avoidAreaChange', this.avoidAreaCallback);
         } catch (e) {
-          this.insetTop = 38;
-          this.insetBottom = 16;
+          // 监听失败时仍保留一次初始读取到的安全区
         }
       }).catch((_e: BusinessError) => {
         this.insetTop = 38;
         this.insetBottom = 16;
       });
+    } catch (e) {
+      this.insetTop = 38;
+      this.insetBottom = 16;
+    }
+  }
+
+  private applyAvoidAreas(win: window.Window): void {
+    try {
+      const sys = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
+      const cut = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
+      const nav = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
+      const ui = this.getUIContext();
+      const top = Math.max(ui.px2vp(sys.topRect.height), ui.px2vp(cut.topRect.height));
+      const bottom = ui.px2vp(nav.bottomRect.height);
+      this.insetTop = top > 0 ? top : 38;
+      this.insetBottom = bottom > 0 ? bottom : 16;
     } catch (e) {
       this.insetTop = 38;
       this.insetBottom = 16;
