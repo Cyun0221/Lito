@@ -4,7 +4,8 @@ import { BusinessError } from '@kit.BasicServicesKit';
 
 /**
  * Lito · 入口 Ability
- * 负责：全屏窗口 + 状态栏/导航条透明 + 主题模式同步到 AppStorage
+ * 负责：全屏窗口 + 状态栏/导航条透明 + 系统深浅色同步到 AppStorage；
+ * 系统栏图标颜色由 Index 按 App 实际主题统一设置，避免多处写入互相覆盖。
  */
 export default class EntryAbility extends UIAbility {
   private win: window.Window | null = null;
@@ -38,10 +39,9 @@ export default class EntryAbility extends UIAbility {
     } catch (e) {
       // ignore
     }
-    this.applyWindowTheme();
   }
 
-  /** 供页面在切换主题时调用：更新状态栏图标颜色 */
+  /** 初始化沉浸式窗口与系统栏透明；系统栏内容颜色交给 Index 按实际主题设置 */
   private applyBars(): void {
     const win = this.win;
     if (!win) {
@@ -59,28 +59,6 @@ export default class EntryAbility extends UIAbility {
     win.setWindowLayoutFullScreen(true).catch((_e: BusinessError) => {});
     try {
       win.setWindowSystemBarEnable(['status', 'navigation']).catch((_e: BusinessError) => {});
-    } catch (e) {
-      // ignore
-    }
-    AppStorage.setOrCreate('windowDark', dark);
-    this.applyWindowTheme();
-  }
-
-  private applyWindowTheme(): void {
-    const win = this.win;
-    if (!win) {
-      return;
-    }
-    // 页面实际使用的主题（auto 时跟随系统）
-    const dark = AppStorage.get<boolean>('windowDark') ?? false;
-    const content = dark ? '#F4F7FC' : '#0E1726';
-    try {
-      win.setWindowSystemBarProperties({
-        statusBarColor: '#00000000',
-        statusBarContentColor: content,
-        navigationBarColor: '#00000000',
-        navigationBarContentColor: content
-      }).catch((_e: BusinessError) => {});
     } catch (e) {
       // ignore
     }
