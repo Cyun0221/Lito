@@ -1,0 +1,56 @@
+name: Bug 报告
+description: 报告可复现的问题或崩溃
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索是否已有相同 Issue，并确认问题在最新 `main` 上仍存在。
+        标题建议以优先级前缀开头，例如 `[P1] xxx`。
+        **请勿粘贴签名证书、账号信息、完整隐私 URL 或历史记录等敏感内容。**
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      description: 设备型号、HarmonyOS 版本 / API、DevEco Studio 版本、debug 还是 release
+      placeholder: 例如：HarmonyOS 7 / API 21，DevEco Studio 6.0.1，debug 构建
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果 / 实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: frequency
+    attributes:
+      label: 复现频率
+      placeholder: 必现 / 偶现（约几次）
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据（脱敏后的日志、截图或录屏）
+      description: 可附 `hdc hilog` 日志，请先移除 URL、标题、历史记录等隐私信息
+    validations:
+      required: false
+  - type: input
+    id: location
+    attributes:
+      label: 相关位置（可选）
+      placeholder: 文件路径与大致行号
+    validations:
+      required: false

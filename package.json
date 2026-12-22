@@ -7,7 +7,8 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:repo": "node tools/check-repo.mjs"
+    "check:repo": "node tools/check-repo.mjs",
+    "check:scripts": "node --check tools/check-repo.mjs && node --check tools/check-pr-title.mjs && node --check tools/shoot.mjs"
   },
   "devDependencies": {
     "json5": "^2.2.3",
