@@ -147,6 +147,7 @@ export struct TabsOverlay {
       }
       .width('100%')
       .height('100%')
+      .accessibilityText('切换到 ' + this.titleOf(tab))
       .onClick(() => {
         this.onSwitch(tab.id);
       })
@@ -162,6 +163,7 @@ export struct TabsOverlay {
       .border({ width: 1, color: this.tokens.glassBorderSoft })
       .justifyContent(FlexAlign.Center)
       .margin({ top: 10, right: 10 })
+      .accessibilityText('关闭标签页：' + this.titleOf(tab))
       .onClick(() => {
         this.onCloseTab(tab.id);
       })
@@ -206,6 +208,7 @@ export struct TabsOverlay {
     .backgroundColor(this.tokens.glass)
     .border({ width: 1, color: this.tokens.glassBorderSoft })
     .shadow({ radius: 14, color: this.tokens.shadowSoft, offsetX: 0, offsetY: 8 })
+    .accessibilityText('新建标签页')
     .onClick(() => {
       this.onNewTab();
     })
