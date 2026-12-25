@@ -15,6 +15,7 @@ import {
   PREF_NAME,
   QuickLink,
   STORE_VERSION,
+  TabItem,
   buildSearchUrl,
   defaultQuickLinks,
   describeNetError,
@@ -68,6 +69,12 @@ describe('constants and defaults', () => {
     expect(links[0].label).toBe('哔哩哔哩');
     expect(links[0].url).toBe('https://m.bilibili.com');
     expect(links.every((l) => l instanceof QuickLink && l.label.length > 0 && l.url.startsWith('https://'))).toBe(true);
+  });
+
+  it('keeps tab SSL state off by default', () => {
+    const tab = new TabItem();
+    expect(tab.error).toBe(false);
+    expect(tab.sslError).toBe(false);
   });
 });
 

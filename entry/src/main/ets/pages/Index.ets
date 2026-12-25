@@ -164,6 +164,7 @@ struct Index {
   @State curCanForward: boolean = false;
   @State curError: boolean = false;
   @State curErrorText: string = '';
+  @State curSslError: boolean = false;
   @State curErrorDomain: string = '';
 
   // ---- 覆盖层 ----
@@ -179,6 +180,8 @@ struct Index {
 
   private controllers: Map<number, webview.WebviewController> = new Map();
   private retryTimers: Map<number, number> = new Map();
+  /** 一次性 SSL 放行标记：仅用于「继续访问」触发的下一次 SSL 回调 */
+  private sslBypassTabs: Set<number> = new Set();
   private nextTabId: number = 1;
   private nextLinkId: number = 100;
   private pref: preferences.Preferences | null = null;
@@ -236,6 +239,7 @@ struct Index {
       this.handDebounceTimer = -1;
     }
     this.clearAllRetryTimers();
+    this.sslBypassTabs.clear();
     this.pageAlive = false;
     if (this.avoidAreaWin) {
       try {
@@ -942,6 +946,10 @@ struct Index {
     this.retryTimers.clear();
   }
 
+  private clearSslBypass(tabId: number): void {
+    this.sslBypassTabs.delete(tabId);
+  }
+
   /** 控制器刚创建、Web 还没挂载时延迟重试；标签关闭 / 回主页 / 销毁时清理定时器，避免重建 controller */
   private scheduleLoadRetry(tabId: number, url: string): void {
     this.clearRetryTimer(tabId);
@@ -1013,6 +1021,7 @@ struct Index {
       this.curCanForward = false;
       this.curError = false;
       this.curErrorText = '';
+      this.curSslError = false;
       this.curErrorDomain = '';
       return;
     }
@@ -1026,6 +1035,7 @@ struct Index {
     this.curCanForward = tab.canGoForward;
     this.curError = tab.error;
     this.curErrorText = tab.errorText;
+    this.curSslError = tab.sslError;
     this.curErrorDomain = tab.domain;
     this.maybeStartHandAwareness();
   }
@@ -1050,6 +1060,7 @@ struct Index {
     }
     const wasActive = this.activeId === id;
     this.clearRetryTimer(id);
+    this.clearSslBypass(id);
     this.controllers.delete(id);
     this.tabs.splice(idx, 1);
     if (this.tabs.length === 0) {
@@ -1121,6 +1132,7 @@ struct Index {
       return;
     }
     this.clearRetryTimer(tab.id);
+    this.clearSslBypass(tab.id);
     tab.lastUsed = Date.now();
     this.closeOverlay();
     if (!tab.hasWeb) {
@@ -1134,6 +1146,7 @@ struct Index {
       tab.progress = 8;
       tab.error = false;
       tab.errorText = '';
+      tab.sslError = false;
       tab.canGoBack = false;
       tab.canGoForward = false;
       tab.attached = false;
@@ -1148,9 +1161,10 @@ struct Index {
     }
 
     this.activeId = tab.id;
-    if (tab.error) {
+    if (tab.error || tab.sslError) {
       tab.error = false;
       tab.errorText = '';
+      tab.sslError = false;
       tab.loading = true;
       tab.progress = 10;
     }
@@ -1198,13 +1212,16 @@ struct Index {
     }
     tab.error = false;
     tab.errorText = '';
+    tab.sslError = false;
     tab.loading = true;
     tab.progress = 10;
     this.curError = false;
     this.curErrorText = '';
+    this.curSslError = false;
     this.curLoading = true;
     this.curProgress = 10;
     this.clearRetryTimer(tab.id);
+    this.clearSslBypass(tab.id);
     try {
       this.getController(tab.id).refresh();
     } catch (e) {
@@ -1231,6 +1248,7 @@ struct Index {
     }
     tab.lastUsed = Date.now();
     this.clearRetryTimer(tab.id);
+    this.clearSslBypass(tab.id);
     this.controllers.delete(tab.id);
     tab.isHome = true;
     tab.hasWeb = false;
@@ -1244,6 +1262,7 @@ struct Index {
     tab.canGoForward = false;
     tab.error = false;
     tab.errorText = '';
+    tab.sslError = false;
     tab.attached = false;
     tab.tintPastel = '';
     tab.tintDeep = '';
@@ -1294,6 +1313,7 @@ struct Index {
     tab.progress = tab.progress > 6 ? tab.progress : 6;
     tab.error = false;
     tab.errorText = '';
+    tab.sslError = false;
     if (this.activeId === tabId) {
       this.isHomeTab = false;
       this.curDomain = newDomain;
@@ -1303,6 +1323,7 @@ struct Index {
       this.curProgress = tab.progress;
       this.curError = false;
       this.curErrorText = '';
+      this.curSslError = false;
       this.curErrorDomain = newDomain;
       if (hostChanged) {
         this.refreshTokens();
@@ -1317,6 +1338,7 @@ struct Index {
     if (!tab) {
       return;
     }
+    this.clearSslBypass(tabId);
     const ctrl = this.getController(tabId);
     tab.attached = true;
     let finalUrl = url;
@@ -1442,7 +1464,9 @@ struct Index {
       return;
     }
     tab.error = true;
-    tab.errorText = describeNetError(code, info);
+    tab.errorText = tab.sslError
+      ? '网站的安全证书未通过验证，继续访问可能泄露你的信息'
+      : describeNetError(code, info);
     tab.loading = false;
     tab.progress = 0;
     if (tab.title.length === 0) {
@@ -1455,24 +1479,90 @@ struct Index {
     }
   }
 
-  private handleSslError(tabId: number, event: OnSslErrorEventReceiveEvent): void {
-    try {
-      // 证书校验失败时停止加载，不提供绕过入口
-      event.handler.handleCancel();
-    } catch (e) {
-      logError('ssl handleCancel failed', e as BusinessError);
-    }
-    const tab = this.findTab(tabId);
-    if (!tab) {
-      return;
-    }
+  /** 证书校验失败时的错误页状态：保留「继续访问」入口所需的 sslError 标记 */
+  private markSslError(tab: TabItem): void {
     tab.error = true;
-    tab.errorText = '网站的安全证书有问题，已停止访问';
+    tab.sslError = true;
+    tab.errorText = '网站的安全证书未通过验证，继续访问可能泄露你的信息';
     tab.loading = false;
     tab.progress = 0;
     if (tab.title.length === 0) {
       tab.title = tab.domain.length > 0 ? tab.domain : tab.url;
     }
+  }
+
+  /**
+   * 用户明确点击「继续访问」后的单次放行：
+   * 记录一次性标记并重新加载，下一次 SSL 回调调用 handleConfirm 后立即消费标记。
+   */
+  private continueInsecure(): void {
+    const tab = this.activeTab();
+    if (!tab || tab.isHome || !tab.error || !tab.sslError) {
+      return;
+    }
+    this.clearRetryTimer(tab.id);
+    this.sslBypassTabs.add(tab.id);
+    tab.error = false;
+    tab.errorText = '';
+    tab.sslError = false;
+    tab.loading = true;
+    tab.progress = 10;
+    this.syncChrome(tab);
+    this.touchTabs();
+    try {
+      this.getController(tab.id).refresh();
+    } catch (e) {
+      this.clearSslBypass(tab.id);
+      logError('ssl continue refresh failed', e as BusinessError);
+      this.markSslError(tab);
+      this.syncChrome(tab);
+      this.touchTabs();
+    }
+  }
+
+  private handleSslError(tabId: number, event: OnSslErrorEventReceiveEvent): void {
+    const tab = this.findTab(tabId);
+    if (!tab) {
+      try {
+        event.handler.handleCancel();
+      } catch (e) {
+        logError('ssl handleCancel failed', e as BusinessError);
+      }
+      return;
+    }
+    if (this.sslBypassTabs.has(tabId)) {
+      this.clearSslBypass(tabId);
+      try {
+        event.handler.handleConfirm();
+      } catch (e) {
+        logError('ssl handleConfirm failed', e as BusinessError);
+        this.markSslError(tab);
+        this.touchTabs();
+        if (this.activeId === tabId) {
+          this.syncChrome(tab);
+        }
+        this.toast('无法继续访问该网站');
+        return;
+      }
+      tab.error = false;
+      tab.errorText = '';
+      tab.sslError = false;
+      tab.loading = true;
+      tab.progress = 10;
+      if (this.activeId === tabId) {
+        this.syncChrome(tab);
+      }
+      this.touchTabs();
+      this.toast('已忽略证书警告，继续访问');
+      return;
+    }
+    try {
+      // 默认停止加载，仅在用户明确点击「继续访问」后放行一次
+      event.handler.handleCancel();
+    } catch (e) {
+      logError('ssl handleCancel failed', e as BusinessError);
+    }
+    this.markSslError(tab);
     this.touchTabs();
     if (this.activeId === tabId) {
       this.syncChrome(tab);
@@ -2975,7 +3065,7 @@ struct Index {
           .backgroundColor(this.tokens.glassSoft)
           .border({ width: 1, color: this.tokens.glassBorderSoft })
 
-          Text('无法打开这个页面')
+          Text(this.curSslError ? '网站证书有问题' : '无法打开这个页面')
             .fontSize(19)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.tokens.ink)
@@ -2987,7 +3077,7 @@ struct Index {
             .textAlign(TextAlign.Center)
             .lineHeight(22)
             .margin({ top: 8 })
-            .maxLines(3)
+            .maxLines(4)
 
           if (this.curErrorDomain.length > 0) {
             Text(this.curErrorDomain)
@@ -3030,6 +3120,30 @@ struct Index {
           }
           .width('100%')
           .margin({ top: 22 })
+
+          if (this.curSslError) {
+            Button('继续访问（不推荐）')
+              .type(ButtonType.Capsule)
+              .height(44)
+              .width('100%')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.tokens.danger)
+              .backgroundColor(this.tokens.glassSoft)
+              .border({ width: 1, color: this.tokens.danger })
+              .margin({ top: 12 })
+              .onClick(() => {
+                this.continueInsecure();
+              })
+
+            Text('继续访问不会验证网站身份，可能泄露你的登录信息或数据')
+              .fontSize(12)
+              .fontColor(this.tokens.ink2)
+              .textAlign(TextAlign.Center)
+              .lineHeight(18)
+              .margin({ top: 8 })
+              .maxLines(2)
+          }
         }
         .width('88%')
         .padding({ left: 20, right: 20, top: 28, bottom: 20 })
