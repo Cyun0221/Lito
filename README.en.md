@@ -103,7 +103,7 @@ The screenshots below come from the repository's interactive preview `preview/in
 - Back / Forward / Reload / Home; system Back behavior: close panel → page back → return home when there is no history
 - `target=_blank` / `window.open` links open in a new tab automatically
 - `tel:` / `mailto:` / other app deep links are handed to the system; download links are handed to the system browser; web file pickers use the system photo picker
-- Custom error page: offline, DNS resolution failure, connection refused, timeout, certificate issues, etc., with Retry or Home
+- Custom error page: offline, DNS resolution failure, connection refused, timeout, etc., with Retry or Home; HTTPS certificate errors warn and stop loading by default, with an explicit "Continue anyway (not recommended)" option
 - Tab overview keeps frosted two-column cards + a "New Tab" card; multiple home tabs are allowed
 
 ### Appearance & Settings

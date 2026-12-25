@@ -69,6 +69,8 @@ export class TabItem {
   canGoForward: boolean = false;
   error: boolean = false;
   errorText: string = '';
+  /** 当前错误是否为 SSL 证书校验失败：错误页据此展示「继续访问」入口 */
+  sslError: boolean = false;
   tintPastel: string = '';
   tintDeep: string = '';
   createdAt: number = 0;
