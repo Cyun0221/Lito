@@ -323,7 +323,7 @@ export struct OmniboxPanel {
     .width('100%')
     .borderRadius(28)
     .backgroundEffect({
-      radius: this.tokens.blur + 8,
+      radius: this.tokens.blur > 0 ? this.tokens.blur + 8 : 0,
       saturation: this.tokens.saturation,
       brightness: this.tokens.brightness,
       color: this.tokens.glassStrong
