@@ -54,7 +54,7 @@ export struct HomeView {
     .padding({ left: 17, right: 11 })
     .borderRadius(29)
     .backgroundEffect({
-      radius: this.tokens.blur + 2,
+      radius: this.tokens.blur > 0 ? this.tokens.blur + 2 : 0,
       saturation: this.tokens.saturation,
       brightness: this.tokens.brightness,
       color: this.tokens.glass
